@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import { setzeBeispielhaushalt } from './middleware/haushalt.js'
+import { pruefeAnmeldung } from './middleware/anmeldung.js'
 import { ausgabenRouter } from './routes/ausgaben.js'
 import { stammdatenRouter } from './routes/stammdaten.js'
 import { verbindeDatenbank } from './datenbank.js'
@@ -10,8 +10,12 @@ const app = express()
 
 app.use(cors({ origin: 'http://localhost:5173' }))
 app.use(express.json())
-app.use(setzeBeispielhaushalt)
 
+app.post('/login', pruefeAnmeldung, (req, res) => {
+    res.json(req.mitglied)
+})
+
+app.use(pruefeAnmeldung)
 app.use('/ausgaben', ausgabenRouter)
 app.use('/', stammdatenRouter)
 

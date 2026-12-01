@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import * as api from '../api/plutusApi'
+import { useEffect, useMemo, useState } from 'react'
+import { erstellePlutusApi } from '../api/plutusApi'
 
 export const LADESTATUS = Object.freeze({
     LAEDT: 'laedt',
@@ -7,13 +7,15 @@ export const LADESTATUS = Object.freeze({
     FEHLER: 'fehler',
 })
 
-export function useHaushaltsdaten(istAktiv) {
+export function useHaushaltsdaten(zugang) {
     const [daten, setDaten] = useState({ haushalt: null, kategorien: [], ausgaben: [] })
     const [status, setStatus] = useState(LADESTATUS.LAEDT)
     const [ladeversuch, setLadeversuch] = useState(0)
 
+    const api = useMemo(() => zugang ? erstellePlutusApi(zugang) : null, [zugang])
+
     useEffect(() => {
-        if (!istAktiv) {
+        if (!api) {
             return
         }
 
@@ -33,7 +35,7 @@ export function useHaushaltsdaten(istAktiv) {
         return () => {
             istVeraltet = true
         }
-    }, [istAktiv, ladeversuch])
+    }, [api, ladeversuch])
 
     function ladeErneut() {
         setStatus(LADESTATUS.LAEDT)

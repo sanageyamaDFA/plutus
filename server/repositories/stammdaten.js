@@ -10,7 +10,7 @@ function alsHaushalt(dokument) {
     return { id: alsText(dokument._id), name: dokument.name }
 }
 
-function alsMitglied(dokument) {
+export function alsMitglied(dokument) {
     return {
         id: alsText(dokument._id),
         name: dokument.name,
@@ -46,5 +46,15 @@ export const stammdatenRepository = {
             .sort({ _id: 1 })
             .toArray()
         return dokumente.map(alsKategorie)
+    },
+
+    async findeZugang(email) {
+        const dokument = await mitglieder.findOne({ email })
+        if (!dokument) return null
+        return {
+            mitglied: alsMitglied(dokument),
+            haushaltId: alsText(dokument.haushaltId),
+            passwortHash: dokument.passwortHash,
+        }
     },
 }

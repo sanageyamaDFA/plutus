@@ -10,12 +10,3 @@ export function pruefeAnmeldeeingaben(eingaben) {
 
     return fehler
 }
-
-// Gibt bei gültigen Zugangsdaten die normalisierte E-Mail zurück, sonst null
-export function pruefeZugangsdaten(zugaenge, email, passwort) {
-    const normalisierteEmail = email.trim().toLowerCase()
-    const zugang = zugaenge.find(
-        (eintrag) => eintrag.email === normalisierteEmail && eintrag.passwort === passwort,
-    )
-    return zugang ? zugang.email : null
-}

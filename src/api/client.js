@@ -9,8 +9,12 @@ export class ApiFehler extends Error {
     }
 }
 
-export async function anfrage(pfad, { methode = 'GET', daten } = {}) {
+export async function anfrage(pfad, { methode = 'GET', daten, zugang } = {}) {
     const optionen = { method: methode, headers: {} }
+    if (zugang) {
+        optionen.headers.Authorization = zugang
+    }
+
     if (daten !== undefined) {
         optionen.headers['Content-Type'] = 'application/json'
         optionen.body = JSON.stringify(daten)
@@ -43,6 +47,8 @@ export function formuliereFehlermeldung(fehler) {
             return 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.'
         case 400:
             return 'Der Server hat die Eingaben abgelehnt. Bitte prüfe sie und versuche es erneut.'
+        case 401:
+            return 'Deine Anmeldung ist nicht mehr gültig. Bitte melde dich erneut an.'
         case 404:
             return 'Diese Ausgabe gibt es nicht mehr. Vielleicht wurde sie inzwischen gelöscht.'
         default:

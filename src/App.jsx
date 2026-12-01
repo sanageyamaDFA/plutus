@@ -12,16 +12,16 @@ import { Ladefehlerseite } from './pages/Ladefehlerseite'
 import { Ladeanzeige } from './components/ui/Ladeanzeige'
 import { useHaushaltsdaten, LADESTATUS } from './hooks/useHaushaltsdaten'
 import { findeNachId } from './utils/listen'
-import { pruefeZugangsdaten } from './utils/anmeldung'
+import { sendeAnmeldung } from './api/plutusApi'
 import { heuteAlsIsoDatum } from './utils/datum'
 import { ZEITRAUMARTEN } from './utils/zeitraum'
-import { TESTZUGAENGE } from './data/testzugaenge'
 import './App.css'
 
 export function App() {
-  const [angemeldeteEmail, setAngemeldeteEmail] = useState(null)
-  const daten = useHaushaltsdaten(angemeldeteEmail !== null)
-  const aktuellesMitglied = daten.mitglieder.find((mitglied) => mitglied.email === angemeldeteEmail)
+  const [anmeldung, setAnmeldung] = useState(null)
+  const istAngemeldet = anmeldung !== null
+  const aktuellesMitglied = anmeldung?.mitglied ?? null
+  const daten = useHaushaltsdaten(anmeldung?.zugang ?? null)
   const [verlauf, setVerlauf] = useState([{ seite: SEITEN.UEBERSICHT }])
   const ansicht = verlauf.at(-1)
   const istHauptseite = HAUPTSEITEN.includes(ansicht.seite)
@@ -65,16 +65,9 @@ export function App() {
     oeffneSeite(SEITEN.KATEGORIEDETAIL, { kategorieId })
   }
 
-
-  function meldeAn(email, passwort) {
-    const gepruefteEmail = pruefeZugangsdaten(TESTZUGAENGE, email, passwort)
-    if (gepruefteEmail === null) {
-      return false
-    }
-
-    setAngemeldeteEmail(gepruefteEmail)
+  async function meldeAn(email, passwort) {
+    setAnmeldung(await sendeAnmeldung(email, passwort))
     setVerlauf([{ seite: SEITEN.UEBERSICHT }])
-    return true
   }
 
   function zeigeSeite() {
@@ -171,7 +164,7 @@ export function App() {
     }
   }
 
-  if (angemeldeteEmail === null) {
+  if (!istAngemeldet) {
     return (
       <div className="app">
         <div className="unterseite">
