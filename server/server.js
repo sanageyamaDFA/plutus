@@ -3,6 +3,7 @@ import cors from 'cors'
 import { setzeBeispielhaushalt } from './middleware/haushalt.js'
 import { ausgabenRouter } from './routes/ausgaben.js'
 import { stammdatenRouter } from './routes/stammdaten.js'
+import { verbindeDatenbank } from './datenbank.js'
 
 const PORT = 3001
 const app = express()
@@ -26,6 +27,14 @@ app.use((fehler, req, res, next) => {
     console.error(fehler)
     res.status(500).json({ fehler: 'Interner Serverfehler.' })
 })
+
+try {
+    await verbindeDatenbank()
+    console.log('Mit MongoDB verbunden')
+} catch (fehler) {
+    console.error('Keine Verbindung zu MongoDB:', fehler.message)
+    process.exit(1)
+}
 
 app.listen(PORT, () => {
     console.log(`Server läuft unter http://localhost:${PORT}`)

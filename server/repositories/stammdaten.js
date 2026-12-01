@@ -1,15 +1,50 @@
-import { haushalte, kategorien, mitglieder } from '../data/beispieldaten.js'
+import { datenbank } from '../datenbank.js'
+import { alsObjectId, alsText } from './objectIds.js'
+
+const haushalte = datenbank.collection('haushalte')
+const mitglieder = datenbank.collection('mitglieder')
+const kategorien = datenbank.collection('kategorien')
+
+// Nur die Felder, die die API nach außen gibt
+function alsHaushalt(dokument) {
+    return { id: alsText(dokument._id), name: dokument.name }
+}
+
+function alsMitglied(dokument) {
+    return {
+        id: alsText(dokument._id),
+        name: dokument.name,
+        initial: dokument.initial,
+        farbe: dokument.farbe,
+        email: dokument.email,
+    }
+}
+
+function alsKategorie(dokument) {
+    return {
+        id: alsText(dokument._id),
+        name: dokument.name,
+        symbol: dokument.symbol,
+        farbe: dokument.farbe,
+    }
+}
 
 export const stammdatenRepository = {
     async findeHaushalt(haushaltId) {
-        return haushalte.find((haushalt) => haushalt.id === haushaltId) ?? null
+        const dokument = await haushalte.findOne({ _id: alsObjectId(haushaltId) })
+        return dokument ? alsHaushalt(dokument) : null
     },
 
     async findeMitglieder(haushaltId) {
-        return mitglieder.filter((mitglied) => mitglied.haushaltId === haushaltId)
+        const dokumente = await mitglieder.find({ haushaltId: alsObjectId(haushaltId) }).toArray()
+        return dokumente.map(alsMitglied)
     },
 
     async findeKategorien(haushaltId) {
-        return kategorien.filter((kategorie) => kategorie.haushaltId === haushaltId)
+        const dokumente = await kategorien
+            .find({ haushaltId: alsObjectId(haushaltId) })
+            .sort({ _id: 1 })
+            .toArray()
+        return dokumente.map(alsKategorie)
     },
 }

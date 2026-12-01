@@ -1,82 +1,196 @@
+# Testanfragen für die Plutus-API (VS-Code-Erweiterung „REST Client“)
+#
+# Reihenfolge: Zuerst die drei benannten Anfragen unter „Stammdaten“ ausführen.
+# Die übrigen Anfragen übernehmen IDs aus deren Antworten.
+# Die Änderungsanfragen arbeiten mit einer eigens angelegten Ausgabe
+# und räumen am Ende wieder auf, die Beispieldaten bleiben unverändert.
+
 @basis = http://localhost:3001
 
-### Haushalt mit Mitgliedern
+# IDs aus früheren Antworten
+@ersteAusgabe = {{alle.response.body.$[0].id}}
+@ersteKategorie = {{kategorien.response.body.$[0].id}}
+@zweiteKategorie = {{kategorien.response.body.$[1].id}}
+@erstesMitglied = {{haushalt.response.body.$.mitglieder[0].id}}
+@zweitesMitglied = {{haushalt.response.body.$.mitglieder[1].id}}
+@neueAusgabe = {{neu.response.body.$.id}}
+@versuchsAusgabe = {{versuch.response.body.$.id}}
+
+# Eine ID im gültigen Format, die es nicht gibt
+@unbekannteId = 000000000000000000000000
+
+
+########## Stammdaten ##########
+
+### Haushalt mit Mitgliedern (erwartet 200)
+# @name haushalt
 GET {{basis}}/haushalt
 
-### Kategorien
+### Kategorien des Haushalts (erwartet 200)
+# @name kategorien
 GET {{basis}}/kategorien
 
-### Alle Ausgaben
+### Alle Ausgaben des Haushalts (erwartet 200)
+# @name alle
 GET {{basis}}/ausgaben
 
-### Eine Ausgabe
-GET {{basis}}/ausgaben/a1
 
-### Unbekannte ID (erwartet 404)
-GET {{basis}}/ausgaben/gibt-es-nicht
+########## Lesen ##########
 
-### Ausgabe anlegen (erwartet 201)
+### Eine einzelne Ausgabe (erwartet 200)
+GET {{basis}}/ausgaben/{{ersteAusgabe}}
+
+### Ungültige ID (erwartet 404, nicht 500)
+GET {{basis}}/ausgaben/abc
+
+### Gültiges Format, aber unbekannte ID (erwartet 404)
+GET {{basis}}/ausgaben/{{unbekannteId}}
+
+
+########## Anlegen ##########
+
+### Ausgabe anlegen (erwartet 201 mit neuer ID und erstelltAm)
+# @name neu
 POST {{basis}}/ausgaben
 Content-Type: application/json
 
 {
   "betragInCent": 1250,
   "beschreibung": "Bäckerei",
-  "kategorieId": "k1",
-  "datum": "2026-11-24",
-  "bezahltVon": "m1",
-  "notiz": ""
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{erstesMitglied}}",
+  "notiz": "Testanfrage"
 }
 
-### Ungültige Eingaben (erwartet 400 mit Meldungen pro Feld)
+### Ungültige Eingaben (erwartet 400 mit Meldungen in „felder“)
 POST {{basis}}/ausgaben
 Content-Type: application/json
 
 {
   "betragInCent": -5,
   "beschreibung": "",
-  "kategorieId": "k99",
-  "datum": "24.11.2026",
-  "bezahltVon": "m1"
+  "kategorieId": "{{unbekannteId}}",
+  "datum": "01.12.2026",
+  "bezahltVon": "{{erstesMitglied}}"
 }
 
-### Zusätzliche Felder werden ignoriert (erwartet 201, haushaltId bleibt h1)
+### Betrag als Text statt Zahl (erwartet 400)
+POST {{basis}}/ausgaben
+Content-Type: application/json
+
+{
+  "betragInCent": "1250",
+  "beschreibung": "Bäckerei",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{erstesMitglied}}"
+}
+
+### Ungültiges Datum im richtigen Format (erwartet 400)
+POST {{basis}}/ausgaben
+Content-Type: application/json
+
+{
+  "betragInCent": 1250,
+  "beschreibung": "Bäckerei",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-13-45",
+  "bezahltVon": "{{erstesMitglied}}"
+}
+
+### Zusätzliche Felder werden ignoriert (erwartet 201, Ausgabe landet trotzdem im eigenen Haushalt)
+# @name versuch
 POST {{basis}}/ausgaben
 Content-Type: application/json
 
 {
   "betragInCent": 500,
-  "beschreibung": "Versuch",
-  "kategorieId": "k6",
-  "datum": "2026-11-24",
-  "bezahltVon": "m2",
-  "haushaltId": "h2"
+  "beschreibung": "Versuch mit fremdem Haushalt",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{erstesMitglied}}",
+  "haushaltId": "{{unbekannteId}}",
+  "erstelltAm": "2000-01-01T00:00:00.000Z"
 }
 
-### Kaputtes JSON (erwartet 400)
+### Content-Type vergessen (erwartet 400, weil der Körper nicht als JSON gelesen wird)
+POST {{basis}}/ausgaben
+
+{
+  "betragInCent": 1250,
+  "beschreibung": "Bäckerei",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{erstesMitglied}}"
+}
+
+### Kaputtes JSON (erwartet 400, nicht 500)
 POST {{basis}}/ausgaben
 Content-Type: application/json
 
-{ "betragInCent": 
+{ "betragInCent":
 
-### Ausgabe ändern (erwartet 200)
-PUT {{basis}}/ausgaben/a1
+
+########## Ändern ##########
+
+### Angelegte Ausgabe ändern (erwartet 200 mit geänderten Werten)
+PUT {{basis}}/ausgaben/{{neueAusgabe}}
 Content-Type: application/json
 
 {
-  "betragInCent": 5000,
-  "beschreibung": "Rewe",
-  "kategorieId": "k1",
-  "datum": "2026-11-12",
-  "bezahltVon": "m1",
-  "notiz": "Wocheneinkauf"
+  "betragInCent": 1890,
+  "beschreibung": "Bäckerei und Café",
+  "kategorieId": "{{zweiteKategorie}}",
+  "datum": "2026-11-30",
+  "bezahltVon": "{{zweitesMitglied}}",
+  "notiz": "Geändert per Testanfrage"
 }
 
-### Ausgabe löschen (erwartet 204)
-DELETE {{basis}}/ausgaben/a2
+### Änderung prüfen (erwartet 200 mit den Werten von eben)
+GET {{basis}}/ausgaben/{{neueAusgabe}}
+
+### Ändern mit ungültigen Eingaben (erwartet 400)
+PUT {{basis}}/ausgaben/{{neueAusgabe}}
+Content-Type: application/json
+
+{
+  "betragInCent": 0,
+  "beschreibung": "Bäckerei",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{unbekannteId}}"
+}
+
+### Unbekannte ID ändern (erwartet 404)
+PUT {{basis}}/ausgaben/{{unbekannteId}}
+Content-Type: application/json
+
+{
+  "betragInCent": 1250,
+  "beschreibung": "Bäckerei",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-01",
+  "bezahltVon": "{{erstesMitglied}}"
+}
+
+
+########## Löschen ##########
+
+### Angelegte Ausgabe löschen (erwartet 204)
+DELETE {{basis}}/ausgaben/{{neueAusgabe}}
 
 ### Dieselbe Ausgabe erneut löschen (erwartet 404)
-DELETE {{basis}}/ausgaben/a2
+DELETE {{basis}}/ausgaben/{{neueAusgabe}}
+
+### Ungültige ID löschen (erwartet 404, nicht 500)
+DELETE {{basis}}/ausgaben/abc
+
+### Aufräumen: Versuchsausgabe löschen (erwartet 204)
+DELETE {{basis}}/ausgaben/{{versuchsAusgabe}}
+
+
+########## Sonstiges ##########
 
 ### Unbekannter Endpunkt (erwartet 404)
 GET {{basis}}/gibt-es-nicht

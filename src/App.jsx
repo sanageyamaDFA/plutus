@@ -19,11 +19,12 @@ import { TESTZUGAENGE } from './data/testzugaenge'
 import './App.css'
 
 export function App() {
-  const [angemeldetesMitgliedId, setAngemeldetesMitgliedId] = useState(null)
+  const [angemeldeteEmail, setAngemeldeteEmail] = useState(null)
+  const daten = useHaushaltsdaten(angemeldeteEmail !== null)
+  const aktuellesMitglied = daten.mitglieder.find((mitglied) => mitglied.email === angemeldeteEmail)
   const [verlauf, setVerlauf] = useState([{ seite: SEITEN.UEBERSICHT }])
   const ansicht = verlauf.at(-1)
   const istHauptseite = HAUPTSEITEN.includes(ansicht.seite)
-  const daten = useHaushaltsdaten(angemeldetesMitgliedId !== null)
   const [zeitraum, setZeitraum] = useState(() => ({
     art: ZEITRAUMARTEN.MONAT,
     bezugsdatum: heuteAlsIsoDatum(),
@@ -66,12 +67,12 @@ export function App() {
 
 
   function meldeAn(email, passwort) {
-    const mitgliedId = pruefeZugangsdaten(TESTZUGAENGE, email, passwort)
-    if (mitgliedId === null) {
+    const gepruefteEmail = pruefeZugangsdaten(TESTZUGAENGE, email, passwort)
+    if (gepruefteEmail === null) {
       return false
     }
 
-    setAngemeldetesMitgliedId(mitgliedId)
+    setAngemeldeteEmail(gepruefteEmail)
     setVerlauf([{ seite: SEITEN.UEBERSICHT }])
     return true
   }
@@ -120,7 +121,7 @@ export function App() {
           <Ausgabeformular
             kategorien={daten.kategorien}
             mitglieder={daten.mitglieder}
-            aktuellesMitgliedId={angemeldetesMitgliedId}
+            aktuellesMitgliedId={aktuellesMitglied?.id}
             onSpeichern={legeAusgabeAn}
             onSchliessen={geheZurueck}
           />
@@ -137,7 +138,7 @@ export function App() {
             ausgabe={ausgabe}
             kategorien={daten.kategorien}
             mitglieder={daten.mitglieder}
-            aktuellesMitgliedId={angemeldetesMitgliedId}
+            aktuellesMitgliedId={aktuellesMitglied?.id}
             onSpeichern={(werte) => aktualisiereAusgabe(ausgabe.id, werte)}
             onSchliessen={geheZurueck}
           />
@@ -170,7 +171,7 @@ export function App() {
     }
   }
 
-  if (angemeldetesMitgliedId === null) {
+  if (angemeldeteEmail === null) {
     return (
       <div className="app">
         <div className="unterseite">
