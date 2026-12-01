@@ -1,0 +1,60 @@
+.seitenmenue {
+    /* Am linken Rand statt mittig wie ein normaler Dialog */
+    inset: 0 auto 0 0;
+    width: min(300px, 85vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background-color: var(--farbe-flaeche);
+    color: var(--farbe-text);
+}
+
+.seitenmenue::backdrop {
+    background-color: rgb(43 42 40 / 0.4);
+}
+
+.seitenmenue__inhalt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--abstand-6);
+    height: 100%;
+    padding: var(--abstand-8) var(--abstand-5);
+}
+
+.seitenmenue__kopf {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--abstand-1);
+    padding-bottom: var(--abstand-6);
+    border-bottom: 1px solid var(--farbe-linie);
+}
+
+.seitenmenue__name {
+    margin-top: var(--abstand-2);
+    font-size: var(--schrift-titel);
+    font-weight: 600;
+}
+
+.seitenmenue__email {
+    font-size: var(--schrift-normal);
+    color: var(--farbe-text-sekundaer);
+}
+
+.seitenmenue__abmelden {
+    display: flex;
+    align-items: center;
+    gap: var(--abstand-3);
+    min-height: 48px;
+    font-size: var(--schrift-normal);
+    font-weight: 500;
+    color: var(--farbe-fehler);
+}
+
+.seitenmenue__abmelden svg {
+    width: 20px;
+    height: 20px;
+}

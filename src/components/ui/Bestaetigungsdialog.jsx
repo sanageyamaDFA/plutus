@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { Button } from './Button'
 import './Bestaetigungsdialog.css'
+import { useModalerDialog } from '../../hooks/useModalerDialog'
 
 export function Bestaetigungsdialog({
     offen,
@@ -11,17 +12,8 @@ export function Bestaetigungsdialog({
     onBestaetigen,
     onSchliessen,
 }) {
-    const dialogRef = useRef(null)
+    const dialogRef = useModalerDialog(offen)
     const titelId = useId()
-
-    useEffect(() => {
-        const dialog = dialogRef.current
-        if (offen && !dialog.open) {
-            dialog.showModal()
-        } else if (!offen && dialog.open) {
-            dialog.close()
-        }
-    }, [offen])
 
     return (
         <dialog

@@ -15,10 +15,6 @@ export function useHaushaltsdaten(zugang) {
     const api = useMemo(() => zugang ? erstellePlutusApi(zugang) : null, [zugang])
 
     useEffect(() => {
-        if (!api) {
-            return
-        }
-
         let istVeraltet = false
 
         Promise.all([api.ladeHaushalt(), api.ladeKategorien(), api.ladeAusgaben()])

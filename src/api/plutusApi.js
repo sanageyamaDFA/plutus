@@ -16,14 +16,12 @@ function kodiereBase64(text) {
     return btoa(String.fromCharCode(...bytes))
 }
 
-function erstelleZugang(email, passwort) {
+export function erstelleZugang(email, passwort) {
     return `Basic ${kodiereBase64(`${email.trim().toLowerCase()}:${passwort}`)}`
 }
 
-export async function sendeAnmeldung(email, passwort) {
-    const zugang = erstelleZugang(email, passwort)
-    const mitglied = await anfrage('/login', { methode: 'POST', zugang })
-    return { zugang, mitglied }
+export async function ladeAngemeldetesMitglied(zugang) {
+    return anfrage('/login', { methode: 'POST', zugang })
 }
 
 

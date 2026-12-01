@@ -2,11 +2,11 @@ import './Kopfzeile.css'
 import { Avatar } from '../ui/Avatar'
 import { ChevronDown, Menu } from 'lucide-react'
 
-export function Kopfzeile({ haushaltsName, mitglieder }) {
+export function Kopfzeile({ haushaltsName, mitglieder, onMenueOeffnen }) {
 
     return (
         <header className="kopfzeile">
-            <button className="kopfzeile__menue" aria-label="Menü öffnen">
+            <button className="kopfzeile__menue" aria-label="Menü öffnen" onClick={onMenueOeffnen}>
                 <Menu />
             </button>
 
