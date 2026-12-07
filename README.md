@@ -62,6 +62,8 @@ Beide gehören zum selben Haushalt.
 | --- | --- | --- |
 | `MONGODB_URL` | `mongodb://localhost:27017` | Verbindung des Servers zu MongoDB |
 | `VITE_API_URL` | `http://localhost:3001` | Adresse der API für die Oberfläche |
+| `PORT` | `3001` | |
+| `CORS_ORIGIN` | `http://localhost:5173` | |
 
 ## API
 

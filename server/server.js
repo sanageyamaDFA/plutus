@@ -4,11 +4,11 @@ import { pruefeAnmeldung } from './middleware/anmeldung.js'
 import { ausgabenRouter } from './routes/ausgaben.js'
 import { stammdatenRouter } from './routes/stammdaten.js'
 import { verbindeDatenbank } from './datenbank.js'
+import { konfiguration } from './konfiguration.js'
 
-const PORT = 3001
 const app = express()
 
-app.use(cors({ origin: 'http://localhost:5173' }))
+app.use(cors({ origin: konfiguration.corsOrigin }))
 app.use(express.json())
 
 app.post('/login', pruefeAnmeldung, (req, res) => {
@@ -40,6 +40,6 @@ try {
     process.exit(1)
 }
 
-app.listen(PORT, () => {
-    console.log(`Server läuft unter http://localhost:${PORT}`)
+app.listen(konfiguration.port, () => {
+    console.log(`Server läuft auf Port ${konfiguration.port}, erlaubte Herkunft: ${konfiguration.corsOrigin}`)
 })
