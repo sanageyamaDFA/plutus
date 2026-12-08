@@ -1,5 +1,5 @@
 import { pruefePasswort } from '../auth/passwoerter.js'
-import { stammdatenRepository } from '../repositories/stammdaten.js'
+import { nutzerRepository } from '../repositories/nutzer.js'
 
 const PRAEFIX = 'Basic '
 
@@ -27,13 +27,13 @@ export async function pruefeAnmeldung(req, res, next) {
     const zugangsdaten = leseZugangsdaten(req)
     if (!zugangsdaten) return verweigere(res)
 
-    const zugang = await stammdatenRepository.findeZugang(zugangsdaten.email)
+    const zugang = await nutzerRepository.findeZugang(zugangsdaten.email)
     if (!zugang) return verweigere(res)
 
     const istPasswortRichtig = await pruefePasswort(zugangsdaten.passwort, zugang.passwortHash)
     if (!istPasswortRichtig) return verweigere(res)
 
-    req.mitglied = zugang.mitglied
+    req.nutzer = zugang.nutzer
     req.haushaltId = zugang.haushaltId
     next()
 }

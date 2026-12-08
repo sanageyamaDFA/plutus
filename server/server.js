@@ -1,8 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import { pruefeAnmeldung } from './middleware/anmeldung.js'
-import { ausgabenRouter } from './routes/ausgaben.js'
-import { stammdatenRouter } from './routes/stammdaten.js'
+import { haushalteRouter } from './routes/haushalte.js'
 import { verbindeDatenbank } from './datenbank.js'
 import { konfiguration } from './konfiguration.js'
 
@@ -14,10 +13,8 @@ app.use(express.json())
 app.post('/login', pruefeAnmeldung, (req, res) => {
     res.json(req.mitglied)
 })
-
 app.use(pruefeAnmeldung)
-app.use('/ausgaben', ausgabenRouter)
-app.use('/', stammdatenRouter)
+app.use('/haushalte', haushalteRouter)
 
 // Kein Endpunkt hat gepasst
 app.use((req, res) => {

@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongodb'
 import { hashePasswort } from '../auth/passwoerter.js'
-import { ausgaben, haushalte, kategorien, mitglieder } from '../data/beispieldaten.js'
+import { ausgaben, haushalte, kategorien, nutzer } from '../data/beispieldaten.js'
 import { datenbank, trenneDatenbank, verbindeDatenbank } from '../datenbank.js'
 
 const TESTPASSWORT = 'plutus'
@@ -18,16 +18,20 @@ function verweis(alteId) {
     return objectIds.get(alteId)
 }
 
-const haushaltDokumente = haushalte.map(({ id, ...rest }) => ({ _id: neueId(id), ...rest }))
-
-const mitgliedDokumente = await Promise.all(
-    mitglieder.map(async ({ id, haushaltId, ...rest }) => ({
+const nutzerDokumente = await Promise.all(
+    nutzer.map(async ({ id, ...rest }) => ({
         _id: neueId(id),
-        haushaltId: verweis(haushaltId),
         ...rest,
-        passwortHash: await hashePasswort(TESTPASSWORT)
-    }))
+        passwortHash: await hashePasswort(TESTPASSWORT),
+    })),
 )
+
+const haushaltDokumente = haushalte.map(({ id, mitgliedIds, ...rest }) => ({
+    _id: neueId(id),
+    ...rest,
+    mitgliedIds: mitgliedIds.map(verweis),
+}))
+
 
 const kategorieDokumente = kategorien.map(({ id, haushaltId, ...rest }) => ({
     _id: neueId(id),
@@ -47,13 +51,19 @@ const ausgabeDokumente = ausgaben.map(({ id, haushaltId, kategorieId, bezahltVon
 await verbindeDatenbank()
 
 await datenbank.dropDatabase()
+await datenbank.collection('nutzer').insertMany(nutzerDokumente)
 await datenbank.collection('haushalte').insertMany(haushaltDokumente)
-await datenbank.collection('mitglieder').insertMany(mitgliedDokumente)
 await datenbank.collection('kategorien').insertMany(kategorieDokumente)
 await datenbank.collection('ausgaben').insertMany(ausgabeDokumente)
 
-await datenbank.collection('mitglieder').createIndex({ email: 1 }, { unique: true })
+
+await datenbank.collection('nutzer').createIndex({ email: 1 }, { unique: true })
+await datenbank.collection('haushalte').createIndex({ mitgliedIds: 1 })
+await datenbank.collection('kategorien').createIndex({ haushaltId: 1 })
 await datenbank.collection('ausgaben').createIndex({ haushaltId: 1, datum: -1 })
 
-console.log(`Datenbank befüllt: ${ausgabeDokumente.length} Ausgaben, ${kategorieDokumente.length} Kategorien`)
+console.log(
+    `Datenbank befüllt: ${nutzerDokumente.length} Nutzer, ${haushaltDokumente.length} Haushalte, ` +
+    `${ausgabeDokumente.length} Ausgaben`,
+)
 await trenneDatenbank()

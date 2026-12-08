@@ -1,0 +1,23 @@
+import { datenbank } from '../datenbank.js'
+import { alsObjectId, alsText } from './objectIds.js'
+
+const kategorien = datenbank.collection('kategorien')
+
+function alsKategorie(dokument) {
+    return {
+        id: alsText(dokument._id),
+        name: dokument.name,
+        symbol: dokument.symbol,
+        farbe: dokument.farbe,
+    }
+}
+
+export const kategorienRepository = {
+    async findeAlle(haushaltId) {
+        const dokumente = await kategorien
+            .find({ haushaltId: alsObjectId(haushaltId) })
+            .sort({ _id: 1 })
+            .toArray()
+        return dokumente.map(alsKategorie)
+    },
+}

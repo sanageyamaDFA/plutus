@@ -1,21 +1,20 @@
 import { Router } from 'express'
 import { ausgabenRepository } from '../repositories/ausgaben.js'
-import { stammdatenRepository } from '../repositories/stammdaten.js'
 import { bereinigeAusgabe, pruefeAusgabe } from '../validation/ausgaben.js'
+import { kategorienRepository } from '../repositories/kategorien.js'
 
 export const ausgabenRouter = Router()
 
 const NICHT_GEFUNDEN = { fehler: 'Ausgabe nicht gefunden.' }
 
+
 async function pruefeAnfrage(req) {
-    const kategorien = await stammdatenRepository.findeKategorien(req.haushaltId)
-    const mitglieder = await stammdatenRepository.findeMitglieder(req.haushaltId)
+    const kategorien = await kategorienRepository.findeAlle(req.haushaltId)
     return pruefeAusgabe(req.body, {
         kategorieIds: kategorien.map((kategorie) => kategorie.id),
-        mitgliedIds: mitglieder.map((mitglied) => mitglied.id),
+        mitgliedIds: req.haushalt.mitgliedIds,
     })
 }
-
 function hatFehler(fehler) {
     return Object.keys(fehler).length > 0
 }
