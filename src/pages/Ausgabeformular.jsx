@@ -150,12 +150,14 @@ export function Ausgabeformular({
                 onChange={(ereignis) => aendere('datum', ereignis.target.value)}
             />
 
-            <Segmentwahl
-                legende="Bezahlt von"
-                optionen={personenOptionen}
-                gewaehlterWert={eingaben.bezahltVon}
-                onAuswahl={(mitgliedId) => aendere('bezahltVon', mitgliedId)}
-            />
+            {mitglieder.length > 1 && (
+                <Segmentwahl
+                    legende="Bezahlt von"
+                    optionen={personenOptionen}
+                    gewaehlterWert={eingaben.bezahltVon}
+                    onAuswahl={(mitgliedId) => aendere('bezahltVon', mitgliedId)}
+                />
+            )}
 
             <Eingabefeld
                 label="Notiz (optional)"

@@ -20,28 +20,33 @@ export function erstelleZugang(email, passwort) {
     return `Basic ${kodiereBase64(`${email.trim().toLowerCase()}:${passwort}`)}`
 }
 
-export async function ladeAngemeldetesMitglied(zugang) {
+export async function ladeAngemeldetenNutzer(zugang) {
     return anfrage('/login', { methode: 'POST', zugang })
 }
 
+function erstelleHaushaltsApi(zugang, haushaltId) {
+    const basis = `/haushalte/${encodeURIComponent(haushaltId)}`
 
-export function erstellePlutusApi(zugang) {
     return {
-        ladeHaushalt: () => anfrage('/haushalt', { zugang }),
-        ladeKategorien: () => anfrage('/kategorien', { zugang }),
+        ladeHaushalt: () => anfrage(basis, { zugang }),
+        ladeKategorien: () => anfrage(`${basis}/kategorien`, { zugang }),
 
         async ladeAusgaben() {
-            const ausgaben = await anfrage('/ausgaben', { zugang })
+            const ausgaben = await anfrage(`${basis}/ausgaben`, { zugang })
             return ausgaben.map(ausServer)
         },
 
         async legeAusgabeAn(daten) {
-            const ausgabe = await anfrage('/ausgaben', { methode: 'POST', daten: fuerServer(daten), zugang })
+            const ausgabe = await anfrage(`${basis}/ausgaben`, {
+                methode: 'POST',
+                daten: fuerServer(daten),
+                zugang,
+            })
             return ausServer(ausgabe)
         },
 
         async aktualisiereAusgabe(id, daten) {
-            const ausgabe = await anfrage(`/ausgaben/${id}`, {
+            const ausgabe = await anfrage(`${basis}/ausgaben/${id}`, {
                 methode: 'PUT',
                 daten: fuerServer(daten),
                 zugang,
@@ -50,34 +55,14 @@ export function erstellePlutusApi(zugang) {
         },
 
         async loescheAusgabe(id) {
-            await anfrage(`/ausgaben/${id}`, { methode: 'DELETE', zugang })
+            await anfrage(`${basis}/ausgaben/${id}`, { methode: 'DELETE', zugang })
         },
     }
 }
 
-export async function ladeHaushalt() {
-    return anfrage('/haushalt')
-}
-
-export async function ladeKategorien() {
-    return anfrage('/kategorien')
-}
-
-export async function ladeAusgaben() {
-    const ausgaben = await anfrage('/ausgaben')
-    return ausgaben.map(ausServer)
-}
-
-export async function legeAusgabeAn(daten) {
-    const ausgabe = await anfrage('/ausgaben', { methode: 'POST', daten: fuerServer(daten) })
-    return ausServer(ausgabe)
-}
-
-export async function aktualisiereAusgabe(id, daten) {
-    const ausgabe = await anfrage(`/ausgaben/${id}`, { methode: 'PUT', daten: fuerServer(daten) })
-    return ausServer(ausgabe)
-}
-
-export async function loescheAusgabe(id) {
-    await anfrage(`/ausgaben/${id}`, { methode: 'DELETE' })
+export function erstellePlutusApi(zugang) {
+    return {
+        ladeHaushalte: () => anfrage('/haushalte', { zugang }),
+        fuerHaushalt: (haushaltId) => erstelleHaushaltsApi(zugang, haushaltId),
+    }
 }

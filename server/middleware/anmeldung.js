@@ -34,6 +34,5 @@ export async function pruefeAnmeldung(req, res, next) {
     if (!istPasswortRichtig) return verweigere(res)
 
     req.nutzer = zugang.nutzer
-    req.haushaltId = zugang.haushaltId
     next()
 }

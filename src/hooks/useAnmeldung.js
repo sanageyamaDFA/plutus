@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiFehler } from '../api/client'
-import { erstelleZugang, ladeAngemeldetesMitglied } from '../api/plutusApi'
+import { erstelleZugang, ladeAngemeldetenNutzer } from '../api/plutusApi'
 import { leseZugang, loescheZugang, speichereZugang } from '../auth/zugangsCookie'
 
 export const ANMELDESTATUS = Object.freeze({
@@ -9,11 +9,11 @@ export const ANMELDESTATUS = Object.freeze({
     ANGEMELDET: 'angemeldet',
 })
 
-const ABGEMELDET = Object.freeze({ status: ANMELDESTATUS.ABGEMELDET, zugang: null, mitglied: null })
+const ABGEMELDET = Object.freeze({ status: ANMELDESTATUS.ABGEMELDET, zugang: null, nutzer: null })
 
 function erstelleAnfangszustand() {
     const zugang = leseZugang()
-    return zugang ? { status: ANMELDESTATUS.PRUEFEND, zugang, mitglied: null } : ABGEMELDET
+    return zugang ? { status: ANMELDESTATUS.PRUEFEND, zugang, nutzer: null } : ABGEMELDET
 }
 
 export function useAnmeldung() {
@@ -22,10 +22,10 @@ export function useAnmeldung() {
         if (zustand.status !== ANMELDESTATUS.PRUEFEND) return
 
         let istVeraltet = false
-        ladeAngemeldetesMitglied(zustand.zugang)
-            .then((mitglied) => {
+        ladeAngemeldetenNutzer(zustand.zugang)
+            .then((nutzer) => {
                 if (istVeraltet) return
-                setZustand({ status: ANMELDESTATUS.ANGEMELDET, zugang: zustand.zugang, mitglied })
+                setZustand({ status: ANMELDESTATUS.ANGEMELDET, zugang: zustand.zugang, nutzer })
             })
             .catch((fehler) => {
                 if (istVeraltet) return
@@ -42,9 +42,9 @@ export function useAnmeldung() {
 
     async function meldeAn(email, passwort) {
         const zugang = erstelleZugang(email, passwort)
-        const mitglied = await ladeAngemeldetesMitglied(zugang)
+        const nutzer = await ladeAngemeldetenNutzer(zugang)
         speichereZugang(zugang)
-        setZustand({ status: ANMELDESTATUS.ANGEMELDET, zugang, mitglied })
+        setZustand({ status: ANMELDESTATUS.ANGEMELDET, zugang, nutzer })
     }
 
     function meldeAb() {

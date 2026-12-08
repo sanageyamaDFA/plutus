@@ -27,7 +27,7 @@ export function App() {
   return (
     <Hauptanwendung
       zugang={anmeldung.zugang}
-      mitglied={anmeldung.mitglied}
+      nutzer={anmeldung.nutzer}
       onAbmelden={anmeldung.meldeAb}
     />
   )

@@ -8,9 +8,11 @@ Einzelprojekt im Modul „Webtechnologien und mobile Anwendungen“, WiSe 2026/2
  
 - Anmeldung mit E-Mail und Passwort, Abmelden über das Seitenmenü
 - Übersicht mit Ringdiagramm und Ausgaben nach Kategorien, wahlweise für Woche, Monat oder Jahr
+- Statistik mit Verlauf, Vergleich zum vorherigen Zeitraum und Anteilen nach Person
 - Ausgabenliste nach Tagen gruppiert, mit Filter nach Kategorie
 - Ausgaben anlegen, bearbeiten und löschen
 - Gemeinsamer Haushalt: alle Mitglieder sehen und bearbeiten dieselben Ausgaben
+- Mehrere Haushalte pro Person, z. B. ein gemeinsamer und ein privater: Wechsel über den Haushaltsnamen in der Kopfzeile, der zuletzt gewählte Haushalt wird im Browser gemerkt
 - Responsive: für das Smartphone gestaltet, auf dem Desktop mit Seitenleiste
  
 ## Technologien
@@ -74,7 +76,7 @@ npm run dev       # Oberfläche unter http://localhost:5173 (zweites Terminal)
 | leandro@beispiel.de | plutus |
 | max@beispiel.de | plutus |
  
-Beide gehören zum selben Haushalt.
+Beide gehören zum Haushalt „Unser Haushalt“, Leandro zusätzlich zum Haushalt „Privat“.
  
 ## Skripte
  
@@ -105,14 +107,17 @@ Alle Endpunkte außer `/login` erfordern Basic-Authentifizierung (`Authorization
  
 | Methode | Pfad | Zweck |
 | --- | --- | --- |
-| POST | `/login` | Zugangsdaten prüfen, angemeldetes Mitglied liefern |
-| GET | `/haushalt` | Haushalt mit Mitgliedern |
-| GET | `/kategorien` | Kategorien des Haushalts |
-| GET | `/ausgaben` | Alle Ausgaben des Haushalts |
-| GET | `/ausgaben/:id` | Eine einzelne Ausgabe |
-| POST | `/ausgaben` | Ausgabe anlegen |
-| PUT | `/ausgaben/:id` | Ausgabe ändern |
-| DELETE | `/ausgaben/:id` | Ausgabe löschen |
+| POST | `/login` | Zugangsdaten prüfen, angemeldeten Nutzer liefern |
+| GET | `/haushalte` | Haushalte, in denen der Nutzer Mitglied ist |
+| GET | `/haushalte/:haushaltId` | Haushalt mit Mitgliedern |
+| GET | `/haushalte/:haushaltId/kategorien` | Kategorien des Haushalts |
+| GET | `/haushalte/:haushaltId/ausgaben` | Alle Ausgaben des Haushalts |
+| GET | `/haushalte/:haushaltId/ausgaben/:id` | Eine einzelne Ausgabe |
+| POST | `/haushalte/:haushaltId/ausgaben` | Ausgabe anlegen |
+| PUT | `/haushalte/:haushaltId/ausgaben/:id` | Ausgabe ändern |
+| DELETE | `/haushalte/:haushaltId/ausgaben/:id` | Ausgabe löschen |
+
+Ist der Nutzer kein Mitglied des Haushalts, antworten alle Endpunkte unter `/haushalte/:haushaltId` mit 404.
  
 Testanfragen für alle Endpunkte, auch für Fehlerfälle, liegen in `server/http/ausgaben.http` (VS-Code-Erweiterung REST Client).
  
@@ -120,34 +125,40 @@ Testanfragen für alle Endpunkte, auch für Fehlerfälle, liegen in `server/http
  
 ```
 plutus/
-├── compose.yaml           Start aller Container
-├── Dockerfile.api         Image der Web API
-├── Dockerfile.frontend    Image der Oberfläche (Build mit Node.js, Auslieferung mit nginx)
-├── .dockerignore          Dateien, die nicht in die Images gelangen
+├── compose.yaml              Start aller Container
+├── Dockerfile.api            Image der Web API
+├── Dockerfile.frontend       Image der Oberfläche (Build mit Node.js, Auslieferung mit nginx)
+├── .dockerignore             Dateien, die nicht in die Images gelangen
+├── nginx/                    Konfiguration von nginx für die Oberfläche
 ├── server/
-│   ├── server.js          Einstiegspunkt der API
-│   ├── konfiguration.js   Einstellungen aus Umgebungsvariablen
-│   ├── datenbank.js       Verbindung zu MongoDB
-│   ├── routes/            HTTP-Endpunkte
-│   ├── repositories/      Datenzugriff
-│   ├── validation/        Prüfung eingehender Daten
-│   ├── middleware/        Prüfung der Anmeldung
-│   ├── auth/              Hashen von Passwörtern
-│   ├── data/              Beispieldaten
-│   ├── scripts/           Befüllen der Datenbank
-│   └── http/              Testanfragen
+│   ├── server.js             Einstiegspunkt der API
+│   ├── konfiguration.js      Einstellungen aus Umgebungsvariablen
+│   ├── datenbank.js          Verbindung zu MongoDB
+│   ├── routes/               HTTP-Endpunkte für Haushalte und Ausgaben
+│   ├── repositories/         Datenzugriff auf Nutzer, Haushalte, Kategorien und Ausgaben
+│   ├── validation/           Prüfung eingehender Daten
+│   ├── middleware/           Prüfung von Anmeldung und Mitgliedschaft im Haushalt
+│   ├── auth/                 Hashen von Passwörtern
+│   ├── data/                 Beispieldaten und Standardkategorien
+│   ├── scripts/              Befüllen der Datenbank
+│   └── http/                 Testanfragen
+├── public/                   Statische Dateien (Favicon, Symbole)
 └── src/
-    ├── api/               Anfragen an die API
-    ├── auth/              Cookie für die Anmeldung
-    ├── hooks/             Anmeldung, Laden und Ändern der Daten
-    ├── components/        Bausteine (ui, layout, ausgaben, kategorien, auswertung)
-    ├── pages/             Seiten
-    ├── navigation/        Seitennamen
-    └── utils/             Hilfsfunktionen für Datum, Beträge und Berechnungen
+    ├── main.jsx              Einstiegspunkt der Oberfläche
+    ├── App.jsx               Prüft die Anmeldung, zeigt Anmeldeseite oder Hauptanwendung
+    ├── Hauptanwendung.jsx    Lädt die Haushalte und merkt sich den aktiven Haushalt
+    ├── Haushaltsansicht.jsx  Seiten und Navigation innerhalb eines Haushalts
+    ├── api/                  Anfragen an die API
+    ├── auth/                 Cookie für die Anmeldung
+    ├── hooks/                Anmeldung, Haushaltsauswahl, Laden und Ändern der Daten
+    ├── components/           Bausteine (ui, layout, ausgaben, kategorien, auswertung)
+    ├── pages/                Seiten
+    ├── navigation/           Seitennamen
+    └── utils/                Hilfsfunktionen für Datum, Beträge und Berechnungen
 ```
  
 ## Hinweise
  
 - Die Anwendung ist für die lokale Entwicklung eingerichtet. Basic-Authentifizierung überträgt das Passwort nur kodiert, im echten Einsatz ist HTTPS erforderlich.
-- Noch nicht umgesetzt: Mitglieder einladen, Registrierung und Statistikseite.
+- Noch nicht umgesetzt: Registrierung, Haushalte anlegen, Mitglieder einladen und die Seite „Haushalt“.
  

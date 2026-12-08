@@ -38,20 +38,6 @@ function ausgabenFuer(haushaltId) {
 const gemeinsam = ausgabenFuer('h1')
 const privat = ausgabenFuer('h2')
 
-function ausgabe(nummer, beschreibung, betragInCent, kategorieId, datum, bezahltVon, notiz = '') {
-    return {
-        id: `a${nummer}`,
-        haushaltId: 'h1',
-        beschreibung,
-        betragInCent,
-        kategorieId,
-        datum,
-        bezahltVon,
-        notiz,
-        erstelltAm: `${datum}T12:${String(nummer).padStart(2, '0')}:00.000Z`,
-    }
-}
-
 export const ausgaben = [
     gemeinsam(1, 'Rewe', 4780, 'k1', '2026-10-12', 'm1', 'Wocheneinkauf'),
     gemeinsam(2, 'Kino', 2400, 'k3', '2026-10-12', 'm2'),

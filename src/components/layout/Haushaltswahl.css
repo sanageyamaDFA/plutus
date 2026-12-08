@@ -1,0 +1,33 @@
+.haushaltswahl {
+    overflow: hidden;
+    border: 1px solid var(--farbe-linie);
+    border-radius: var(--radius-mittel);
+}
+
+.haushaltswahl>li+li {
+    border-top: 1px solid var(--farbe-linie);
+}
+
+.haushaltswahl__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 var(--abstand-4);
+    font-size: var(--schrift-normal);
+    text-align: left;
+}
+
+.haushaltswahl__option:hover {
+    background-color: var(--farbe-hintergrund);
+}
+
+.haushaltswahl__option[aria-current='true'] {
+    font-weight: 600;
+}
+
+.haushaltswahl__option svg {
+    width: 18px;
+    height: 18px;
+}

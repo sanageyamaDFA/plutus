@@ -2,7 +2,7 @@ import './Kopfzeile.css'
 import { Avatar } from '../ui/Avatar'
 import { ChevronDown, Menu } from 'lucide-react'
 
-export function Kopfzeile({ haushaltsName, mitglieder, onMenueOeffnen }) {
+export function Kopfzeile({ haushaltsName, mitglieder, onMenueOeffnen, onHaushaltswahlOeffnen }) {
 
     return (
         <header className="kopfzeile">
@@ -10,8 +10,13 @@ export function Kopfzeile({ haushaltsName, mitglieder, onMenueOeffnen }) {
                 <Menu />
             </button>
 
-            <button className="kopfzeile__haushalt">
-                {haushaltsName}<ChevronDown />
+            <button
+                className="kopfzeile__haushalt"
+                aria-haspopup="dialog"
+                onClick={onHaushaltswahlOeffnen}
+            >
+                {haushaltsName}
+                <ChevronDown />
             </button>
 
             <div className="kopfzeile__mitglieder">

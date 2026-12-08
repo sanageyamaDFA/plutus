@@ -1,42 +1,25 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { erstellePlutusApi } from '../api/plutusApi'
+import { useServerdaten } from './useServerdaten'
 
-export const LADESTATUS = Object.freeze({
-    LAEDT: 'laedt',
-    BEREIT: 'bereit',
-    FEHLER: 'fehler',
-})
+const KEINE_DATEN = { haushalt: null, kategorien: [], ausgaben: [] }
 
-export function useHaushaltsdaten(zugang) {
-    const [daten, setDaten] = useState({ haushalt: null, kategorien: [], ausgaben: [] })
-    const [status, setStatus] = useState(LADESTATUS.LAEDT)
-    const [ladeversuch, setLadeversuch] = useState(0)
+export function useHaushaltsdaten(zugang, haushaltId) {
+    const api = useMemo(
+        () => erstellePlutusApi(zugang).fuerHaushalt(haushaltId),
+        [zugang, haushaltId],
+    )
 
-    const api = useMemo(() => zugang ? erstellePlutusApi(zugang) : null, [zugang])
+    const lade = useCallback(async () => {
+        const [haushalt, kategorien, ausgaben] = await Promise.all([
+            api.ladeHaushalt(),
+            api.ladeKategorien(),
+            api.ladeAusgaben(),
+        ])
+        return { haushalt, kategorien, ausgaben }
+    }, [api])
 
-    useEffect(() => {
-        let istVeraltet = false
-
-        Promise.all([api.ladeHaushalt(), api.ladeKategorien(), api.ladeAusgaben()])
-            .then(([haushalt, kategorien, ausgaben]) => {
-                if (istVeraltet) return
-                setDaten({ haushalt, kategorien, ausgaben })
-                setStatus(LADESTATUS.BEREIT)
-            })
-            .catch(() => {
-                if (istVeraltet) return
-                setStatus(LADESTATUS.FEHLER)
-            })
-
-        return () => {
-            istVeraltet = true
-        }
-    }, [api, ladeversuch])
-
-    function ladeErneut() {
-        setStatus(LADESTATUS.LAEDT)
-        setLadeversuch((bisher) => bisher + 1)
-    }
+    const { status, daten, setDaten, ladeErneut } = useServerdaten(lade, KEINE_DATEN)
 
     async function legeAusgabeAn(werte) {
         const neu = await api.legeAusgabeAn(werte)

@@ -11,7 +11,7 @@ app.use(cors({ origin: konfiguration.corsOrigin }))
 app.use(express.json())
 
 app.post('/login', pruefeAnmeldung, (req, res) => {
-    res.json(req.mitglied)
+    res.json(req.nutzer)
 })
 app.use(pruefeAnmeldung)
 app.use('/haushalte', haushalteRouter)

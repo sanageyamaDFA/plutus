@@ -3,7 +3,7 @@ import { useModalerDialog } from '../../hooks/useModalerDialog'
 import { Avatar } from '../ui/Avatar'
 import './Seitenmenue.css'
 
-export function Seitenmenue({ offen, mitglied, onAbmelden, onSchliessen }) {
+export function Seitenmenue({ offen, nutzer, onAbmelden, onSchliessen }) {
     const dialogRef = useModalerDialog(offen)
 
     function schliesseBeiKlickDaneben(ereignis) {
@@ -22,9 +22,9 @@ export function Seitenmenue({ offen, mitglied, onAbmelden, onSchliessen }) {
         >
             <div className="seitenmenue__inhalt">
                 <div className="seitenmenue__kopf">
-                    <Avatar initial={mitglied.initial} name={mitglied.name} farbe={mitglied.farbe} />
-                    <p className="seitenmenue__name">{mitglied.name}</p>
-                    <p className="seitenmenue__email">{mitglied.email}</p>
+                    <Avatar initial={nutzer.initial} name={nutzer.name} farbe={nutzer.farbe} />
+                    <p className="seitenmenue__name">{nutzer.name}</p>
+                    <p className="seitenmenue__email">{nutzer.email}</p>
                 </div>
 
                 <button className="seitenmenue__abmelden" onClick={onAbmelden}>
