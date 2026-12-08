@@ -8,12 +8,24 @@ export function berechneAnteil(betrag, gesamtbetrag) {
     }
     return (betrag / gesamtbetrag) * 100
 }
+function berechneSummenNach(ausgaben, eintraege, verweisfeld) {
+    return eintraege.map((eintrag) => {
+        const zugehoerige = ausgaben.filter((ausgabe) => ausgabe[verweisfeld] === eintrag.id)
+        return { ...eintrag, betrag: berechneGesamtbetrag(zugehoerige) }
+    })
+}
 
 export function berechneKategorieSummen(ausgaben, kategorien) {
-    return kategorien.map((kategorie) => {
-        const ausgabenDerKategorie = ausgaben.filter(
-            (ausgabe) => ausgabe.kategorieId === kategorie.id,
-        )
-        return { ...kategorie, betrag: berechneGesamtbetrag(ausgabenDerKategorie) }
-    })
+    return berechneSummenNach(ausgaben, kategorien, 'kategorieId')
+}
+
+export function berechnePersonenSummen(ausgaben, mitglieder) {
+    return berechneSummenNach(ausgaben, mitglieder, 'bezahltVon')
+}
+
+export function berechneVeraenderung(aktuell, vorher) {
+    if (vorher === 0) {
+        return null
+    }
+    return ((aktuell - vorher) / vorher) * 100
 }

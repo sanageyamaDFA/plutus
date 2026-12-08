@@ -1,0 +1,15 @@
+.anteilsbalken {
+    display: block;
+    width: 120px;
+    max-width: 100%;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--farbe-beige);
+}
+
+.anteilsbalken__fuellung {
+    display: block;
+    height: 100%;
+    background-color: var(--kategorie-farbe);
+}

@@ -15,6 +15,7 @@ import { findeNachId } from './utils/listen'
 import { heuteAlsIsoDatum } from './utils/datum'
 import { ZEITRAUMARTEN } from './utils/zeitraum'
 import './App.css'
+import { Statistikseite } from './pages/Statistikseite'
 
 
 export function Hauptanwendung({ zugang, mitglied, onAbmelden }) {
@@ -146,7 +147,15 @@ export function Hauptanwendung({ zugang, mitglied, onAbmelden }) {
             }
 
             case SEITEN.STATISTIK:
-                return <Platzhalterseite titel="Statistik" />
+                return (
+                    <Statistikseite
+                        ausgaben={daten.ausgaben}
+                        mitglieder={daten.mitglieder}
+                        zeitraum={zeitraum}
+                        onZeitraumAenderung={setZeitraum}
+                    />
+                )
+
             case SEITEN.HAUSHALT:
                 return <Platzhalterseite titel="Haushalt" />
             default:

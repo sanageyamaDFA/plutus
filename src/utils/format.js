@@ -3,6 +3,12 @@ const euroFormat = new Intl.NumberFormat('de-DE', {
     currency: 'EUR'
 })
 
+const veraenderungsFormat = new Intl.NumberFormat('de-DE', {
+    style: 'percent',
+    maximumFractionDigits: 0,
+    signDisplay: 'exceptZero',
+})
+
 export function formatiereEuro(betrag) {
     return euroFormat.format(betrag)
 }
@@ -21,4 +27,8 @@ export function leseBetrag(text) {
 
 export function betragAlsEingabe(betrag) {
     return betrag.toFixed(2).replace('.', ',')
+}
+
+export function formatiereVeraenderung(prozent) {
+    return veraenderungsFormat.format(prozent / 100)
 }

@@ -1,0 +1,43 @@
+.balkendiagramm {
+    display: flex;
+    gap: var(--abstand-1);
+    height: 160px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.balkendiagramm__eintrag {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--abstand-1);
+    min-width: 0;
+}
+
+.balkendiagramm__flaeche {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 40px;
+}
+
+.balkendiagramm__balken {
+    width: 100%;
+    /* Auch Zeiträume ohne Ausgaben bekommen eine sichtbare Grundlinie */
+    min-height: 2px;
+    border-radius: 6px 6px 2px 2px;
+    background-color: var(--farbe-sand);
+}
+
+.balkendiagramm__balken--hervorgehoben {
+    background-color: var(--farbe-akzent);
+}
+
+.balkendiagramm__beschriftung {
+    font-size: var(--schrift-mini);
+    color: var(--farbe-text-sekundaer);
+    white-space: nowrap;
+}

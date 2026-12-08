@@ -1,16 +1,28 @@
 import { alsIsoDatum, ausIsoDatum } from './datum'
 
+
 const TAG_MONAT_JAHR = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })
 const TAG_MONAT = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' })
+const TAG_UND_MONAT_ZAHL = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric' })
 const MONAT_JAHR = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' })
-const MONAT = new Intl.DateTimeFormat('de-DE', { month: 'long' })
 
+const MONAT = new Intl.DateTimeFormat('de-DE', { month: 'long' })
+const MONAT_BUCHSTABE = new Intl.DateTimeFormat('de-DE', { month: 'narrow' })
+const MONAT_KURZ = new Intl.DateTimeFormat('de-DE', { month: 'short' })
+
+const ANZAHL_VERLAUFSABSCHNITTE = 6
 
 export const ZEITRAUMARTEN = Object.freeze({
     WOCHE: 'woche',
     MONAT: 'monat',
     JAHR: 'jahr',
 })
+
+const VERLAUFSARTEN = {
+    [ZEITRAUMARTEN.WOCHE]: { abschnitte: letzteAbschnitte, kurzform: TAG_UND_MONAT_ZAHL, letzterHervorgehoben: true },
+    [ZEITRAUMARTEN.MONAT]: { abschnitte: letzteAbschnitte, kurzform: MONAT_KURZ, letzterHervorgehoben: true },
+    [ZEITRAUMARTEN.JAHR]: { abschnitte: monateDesJahres, kurzform: MONAT_BUCHSTABE, letzterHervorgehoben: false },
+}
 
 
 function ermittleDaten(zeitraum) {
@@ -81,4 +93,34 @@ export function wechsleZeitraumart(zeitraum, art, heute) {
     const { start, ende } = berechneGrenzen(zeitraum)
     const enthaeltHeute = heute >= start && heute < ende
     return { art, bezugsdatum: enthaeltHeute ? heute : zeitraum.bezugsdatum }
+}
+
+
+function letzteAbschnitte(zeitraum) {
+    return Array.from({ length: ANZAHL_VERLAUFSABSCHNITTE }, (_, index) =>
+        verschiebeZeitraum(zeitraum, index - ANZAHL_VERLAUFSABSCHNITTE + 1),
+    )
+}
+
+function monateDesJahres(zeitraum) {
+    const jahr = ausIsoDatum(berechneGrenzen(zeitraum).start).getFullYear()
+    return Array.from({ length: 12 }, (_, monat) => ({
+        art: ZEITRAUMARTEN.MONAT,
+        bezugsdatum: alsIsoDatum(new Date(jahr, monat, 1)),
+    }))
+}
+
+export function ermittleVerlauf(zeitraum) {
+    const verlaufsart = VERLAUFSARTEN[zeitraum.art]
+    if (!verlaufsart) {
+        throw new Error(`Unbekannte Zeitraumart: ${zeitraum.art}`)
+    }
+
+    const abschnitte = verlaufsart.abschnitte(zeitraum)
+    return abschnitte.map((abschnitt, index) => ({
+        zeitraum: abschnitt,
+        kurzbeschriftung: verlaufsart.kurzform.format(ausIsoDatum(berechneGrenzen(abschnitt).start)),
+        beschriftung: formatiereZeitraum(abschnitt),
+        istHervorgehoben: verlaufsart.letzterHervorgehoben && index === abschnitte.length - 1,
+    }))
 }

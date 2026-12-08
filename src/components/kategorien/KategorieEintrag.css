@@ -27,21 +27,6 @@
   text-overflow: ellipsis;
 }
 
-.kategorie-eintrag__balken {
-  width: 120px;
-  max-width: 100%;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background-color: var(--farbe-beige);
-}
-
-.kategorie-eintrag__fuellung {
-  display: block;
-  height: 100%;
-  background-color: var(--kategorie-farbe);
-}
-
 .kategorie-eintrag__werte {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,11 @@
+.karte {
+    padding: var(--abstand-4);
+    border-radius: var(--radius-gross);
+    background-color: var(--farbe-flaeche);
+}
+
+.karte__titel {
+    margin-bottom: var(--abstand-4);
+    font-size: var(--schrift-normal);
+    font-weight: 600;
+}

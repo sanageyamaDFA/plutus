@@ -1,0 +1,32 @@
+.statistikseite__karten {
+    display: grid;
+    gap: var(--abstand-4);
+    margin-top: var(--abstand-5);
+}
+
+.statistikseite__summe {
+    font-size: var(--schrift-betrag);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.statistikseite__hinweis {
+    margin-top: var(--abstand-1);
+    font-size: var(--schrift-normal);
+    color: var(--farbe-text-sekundaer);
+}
+
+@media (min-width: 1024px) {
+    .statistikseite {
+        max-width: 960px;
+    }
+
+    .statistikseite__karten {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Der Verlauf nimmt die volle Breite ein, die beiden anderen Karten stehen darunter nebeneinander */
+    .statistikseite__verlauf {
+        grid-column: 1 / -1;
+    }
+}
