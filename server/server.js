@@ -4,9 +4,11 @@ import { pruefeAnmeldung } from './middleware/anmeldung.js'
 import { haushalteRouter } from './routes/haushalte.js'
 import { verbindeDatenbank } from './datenbank.js'
 import { konfiguration } from './konfiguration.js'
+import { protokolliereAnfragen } from './middleware/protokoll.js'
 
 const app = express()
 
+app.use(protokolliereAnfragen)
 app.use(cors({ origin: konfiguration.corsOrigin }))
 app.use(express.json())
 
