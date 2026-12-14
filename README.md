@@ -13,6 +13,8 @@ Einzelprojekt im Modul „Webtechnologien und mobile Anwendungen“, WiSe 2026/2
 - Ausgaben anlegen, bearbeiten und löschen
 - Gemeinsamer Haushalt: alle Mitglieder sehen und bearbeiten dieselben Ausgaben
 - Mehrere Haushalte pro Person, z. B. ein gemeinsamer und ein privater: Wechsel über den Haushaltsnamen in der Kopfzeile, der zuletzt gewählte Haushalt wird im Browser gemerkt
+- Haushalte anlegen, umbenennen und verlassen; wer als Letzte:r geht, löscht den Haushalt samt Daten
+- Ehemalige Mitglieder: Ihre Ausgaben bleiben erhalten und werden weiter mit Namen angezeigt
 - Responsive: für das Smartphone gestaltet, auf dem Desktop mit Seitenleiste
  
 ## Technologien
@@ -38,7 +40,8 @@ Danach ist die Anwendung unter http://localhost:8080 erreichbar.
 | Container | Inhalt | Port |
 | --- | --- | --- |
 | `frontend` | gebaute Oberfläche, ausgeliefert mit nginx | 8080 → 80 |
-| `api` | Web API mit Express | 3001 → 3001 |
+| `loadbalancer` | nginx, verteilt die Anfragen auf die API-Container (`least_conn`) | 3001 → 80 |
+| `api` | Web API mit Express, drei Container | nur im Docker-Netzwerk |
 | `mongo` | MongoDB, Daten im Volume `mongo-daten` | nur im Docker-Netzwerk |
  
 Die API startet erst, wenn die Datenbank bereit ist (Healthcheck in `compose.yaml`).
@@ -47,7 +50,8 @@ Die API startet erst, wenn die Datenbank bereit ist (Healthcheck in `compose.yam
 | --- | --- |
 | `docker compose up -d --build` | starten; nach Codeänderungen werden betroffene Images neu gebaut |
 | `docker compose ps` | Status der Container anzeigen |
-| `docker compose logs api` | Ausgaben der Web API anzeigen |
+| `docker compose logs -f api loadbalancer` | laufend anzeigen, welcher Container welche Anfrage beantwortet |
+| `docker compose up -d --scale api=5` | Anzahl der API-Container ändern, der Load Balancer erkennt sie selbst |
 | `docker compose down` | Container stoppen und entfernen, die Daten bleiben erhalten |
 | `docker compose down -v` | zusätzlich das Volume und damit alle Daten löschen |
  
@@ -77,7 +81,7 @@ npm run dev       # Oberfläche unter http://localhost:5173 (zweites Terminal)
 | max@beispiel.de | plutus |
 | lia@beispiel.de | plutus |
  
-Beide gehören zum Haushalt „Unser Haushalt“, Leandro zusätzlich zum Haushalt „Privat“.
+Leandro und Max gehören zum Haushalt „Unser Haushalt“, Leandro zusätzlich zum Haushalt „Privat“. Lia ist im September aus „Unser Haushalt“ ausgezogen und gehört keinem Haushalt an.
  
 ## Skripte
  
@@ -110,7 +114,10 @@ Alle Endpunkte außer `/login` erfordern Basic-Authentifizierung (`Authorization
 | --- | --- | --- |
 | POST | `/login` | Zugangsdaten prüfen, angemeldeten Nutzer liefern |
 | GET | `/haushalte` | Haushalte, in denen der Nutzer Mitglied ist |
-| GET | `/haushalte/:haushaltId` | Haushalt mit Mitgliedern |
+| POST | `/haushalte` | Haushalt mit Standardkategorien anlegen |
+| GET | `/haushalte/:haushaltId` | Haushalt mit Mitgliedern und ehemaligen Mitgliedern |
+| PATCH | `/haushalte/:haushaltId` | Haushalt umbenennen |
+| DELETE | `/haushalte/:haushaltId/mitgliedschaft` | Haushalt verlassen; ohne verbleibende Mitglieder wird er samt Daten gelöscht |
 | GET | `/haushalte/:haushaltId/kategorien` | Kategorien des Haushalts |
 | GET | `/haushalte/:haushaltId/ausgaben` | Alle Ausgaben des Haushalts |
 | GET | `/haushalte/:haushaltId/ausgaben/:id` | Eine einzelne Ausgabe |
@@ -120,46 +127,56 @@ Alle Endpunkte außer `/login` erfordern Basic-Authentifizierung (`Authorization
 
 Ist der Nutzer kein Mitglied des Haushalts, antworten alle Endpunkte unter `/haushalte/:haushaltId` mit 404.
  
-Testanfragen für alle Endpunkte, auch für Fehlerfälle, liegen in `server/http/ausgaben.http` (VS-Code-Erweiterung REST Client).
+Testanfragen für alle Endpunkte, auch für Fehlerfälle, liegen in `server/http/api.http` (VS-Code-Erweiterung REST Client).
  
 ## Projektstruktur
  
+Server und Oberfläche sind nach Fachbereichen gegliedert: Alles, was zu Haushalten oder Ausgaben gehört, liegt in einem gemeinsamen Ordner.
+ 
 ```
 plutus/
-├── compose.yaml              Start aller Container
-├── Dockerfile.api            Image der Web API
-├── Dockerfile.frontend       Image der Oberfläche (Build mit Node.js, Auslieferung mit nginx)
-├── .dockerignore             Dateien, die nicht in die Images gelangen
-├── nginx/                    Konfiguration von nginx für die Oberfläche
+├── compose.yaml                  Start aller Container
+├── Dockerfile.api                Image der Web API
+├── Dockerfile.frontend           Image der Oberfläche (Build mit Node.js, Auslieferung mit nginx)
+├── .dockerignore                 Dateien, die nicht in die Images gelangen
+├── nginx/                        Konfiguration von nginx für Oberfläche und Load Balancer
 ├── server/
-│   ├── server.js             Einstiegspunkt der API
-│   ├── konfiguration.js      Einstellungen aus Umgebungsvariablen
-│   ├── datenbank.js          Verbindung zu MongoDB
-│   ├── routes/               HTTP-Endpunkte für Haushalte und Ausgaben
-│   ├── repositories/         Datenzugriff auf Nutzer, Haushalte, Kategorien und Ausgaben
-│   ├── validation/           Prüfung eingehender Daten
-│   ├── middleware/           Prüfung von Anmeldung und Mitgliedschaft im Haushalt
-│   ├── auth/                 Hashen von Passwörtern
-│   ├── data/                 Beispieldaten und Standardkategorien
-│   ├── scripts/              Befüllen der Datenbank
-│   └── http/                 Testanfragen
-├── public/                   Statische Dateien (Favicon, Symbole)
+│   ├── server.js                 Einstiegspunkt der API
+│   ├── shared/                   Konfiguration, Datenbankverbindung, gemeinsame Hilfen
+│   ├── nutzer/                   Nutzer, Anmeldung und Passwörter
+│   ├── haushalte/                Haushalte und Mitgliedschaft
+│   ├── kategorien/               Kategorien und Standardkategorien
+│   ├── ausgaben/                 Ausgaben
+│   ├── seed/                     Beispieldaten und Befüllen der Datenbank
+│   └── http/                     Testanfragen
+├── public/                       Statische Dateien (Favicon, Symbole)
 └── src/
-    ├── main.jsx              Einstiegspunkt der Oberfläche
-    ├── App.jsx               Prüft die Anmeldung, zeigt Anmeldeseite oder Hauptanwendung
-    ├── Hauptanwendung.jsx    Lädt die Haushalte und merkt sich den aktiven Haushalt
-    ├── Haushaltsansicht.jsx  Seiten und Navigation innerhalb eines Haushalts
-    ├── api/                  Anfragen an die API
-    ├── auth/                 Cookie für die Anmeldung
-    ├── hooks/                Anmeldung, Haushaltsauswahl, Laden und Ändern der Daten
-    ├── components/           Bausteine (ui, layout, ausgaben, kategorien, auswertung)
-    ├── pages/                Seiten
-    ├── navigation/           Seitennamen
-    └── utils/                Hilfsfunktionen für Datum, Beträge und Berechnungen
+    ├── main.jsx                  Einstiegspunkt der Oberfläche
+    ├── index.css                 Design-Tokens und globale Klassen
+    ├── app/                      Rahmen: Anmeldung prüfen, Haushalte laden, Navigation, Layouts
+    ├── features/
+    │   ├── anmeldung/            Anmeldeseite und Anmeldung
+    │   ├── haushalte/            Haushaltsseite, Einstieg, Haushalte wechseln und verwalten
+    │   ├── ausgaben/             Ausgaben ansehen, anlegen, bearbeiten
+    │   ├── kategorien/           Kategoriesymbole und -auswahl
+    │   └── auswertung/           Übersicht, Statistik, Kategoriedetail, Zeiträume
+    └── shared/                   Allgemeines ohne Fachlogik
+        ├── api/                  Anfragen an die API
+        ├── hooks/                Laden vom Server, modale Dialoge
+        ├── lib/                  Datum, Zahlen, Listen, Farben
+        ├── seiten/               Lade- und Platzhalterseite
+        └── ui/                   Bausteine wie Button, Eingabefeld, Dialoge
 ```
+ 
+Namensregeln:
+ 
+- **Server:** `<bereich>.<rolle>.js`, z. B. `haushalte.routes.js`, `haushalte.service.js`, `haushalte.repository.js`, `haushalte.validation.js`
+- **Seiten** enden auf `…seite`, **Layouts** auf `…layout`, **Auswahl-Komponenten** auf `…auswahl`
+- **Prüfung von Formularen** in `<formular>.validation.js` neben dem Formular
+- Abhängigkeiten nur in eine Richtung: `app` → `features` → `shared`
  
 ## Hinweise
  
 - Die Anwendung ist für die lokale Entwicklung eingerichtet. Basic-Authentifizierung überträgt das Passwort nur kodiert, im echten Einsatz ist HTTPS erforderlich.
-- Noch nicht umgesetzt: Registrierung, Haushalte anlegen, Mitglieder einladen und die Seite „Haushalt“.
+- Noch nicht umgesetzt: Registrierung, Mitglieder einladen, Kategorien verwalten und Einstellungen.
  
