@@ -1,4 +1,4 @@
-import { AusgabenKarte } from '../ausgaben/AusgabenKarte'
+import { Ausgabenliste } from '../ausgaben/Ausgabenliste'
 import { KategorieSymbol } from '../kategorien/KategorieSymbol'
 import { ZurueckButton } from '../../shared/ui/ZurueckButton'
 import { filtereNachZeitraum, sortiereNeuesteZuerst } from '../ausgaben/ausgabenAbfragen'
@@ -45,7 +45,7 @@ export function Kategoriedetailseite({
                         </p>
                     ) :
                     (
-                        <AusgabenKarte
+                        <Ausgabenliste
                             ausgaben={ausgabenDerKategorie}
                             kategorien={kategorien}
                             personen={personen}

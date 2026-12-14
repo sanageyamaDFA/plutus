@@ -1,7 +1,7 @@
 import { findeNachId } from '../../shared/lib/listen'
 import { AusgabeEintrag } from './AusgabeEintrag'
 
-export function AusgabenKarte({ ausgaben, kategorien, personen, onAuswahl }) {
+export function Ausgabenliste({ ausgaben, kategorien, personen, onAuswahl }) {
     return (
         <ul className="kartenliste">
             {ausgaben.map((ausgabe) => {

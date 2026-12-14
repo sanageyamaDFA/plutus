@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AusgabenKarte } from './AusgabenKarte'
+import { Ausgabenliste } from './Ausgabenliste'
 import { Filterauswahl } from '../../shared/ui/Filterauswahl'
 import { gruppiereNachDatum } from './ausgabenAbfragen'
 import { formatiereTagesueberschrift, heuteAlsIsoDatum } from '../../shared/lib/datum'
@@ -41,7 +41,7 @@ export function Ausgabenseite({ ausgaben, kategorien, personen, onAusgabeAuswahl
                     <h2 className="ausgabenseite__datum">
                         {formatiereTagesueberschrift(tag.datum, heute)}
                     </h2>
-                    <AusgabenKarte
+                    <Ausgabenliste
                         ausgaben={tag.ausgaben}
                         kategorien={kategorien}
                         personen={personen}

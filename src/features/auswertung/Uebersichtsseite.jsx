@@ -1,6 +1,6 @@
 import { Ringdiagramm } from './Ringdiagramm'
 import { KategorieEintrag } from '../kategorien/KategorieEintrag'
-import { AusgabenKarte } from '../ausgaben/AusgabenKarte'
+import { Ausgabenliste } from '../ausgaben/Ausgabenliste'
 import { ermittleNeuesteAusgaben, filtereNachZeitraum } from '../ausgaben/ausgabenAbfragen'
 import { Zeitraumsteuerung } from './Zeitraumsteuerung'
 import { beschreibeZeitraum } from './zeitraum'
@@ -56,7 +56,7 @@ export function Uebersichtsseite({ ausgaben, kategorien, personen, zeitraum, onZ
             {letzteAusgaben.length > 0 && (
                 <section className="uebersichtsseite__letzte">
                     <h2 className="abschnittstitel">Letzte Ausgaben</h2>
-                    <AusgabenKarte
+                    <Ausgabenliste
                         ausgaben={letzteAusgaben}
                         kategorien={kategorien}
                         personen={personen}
