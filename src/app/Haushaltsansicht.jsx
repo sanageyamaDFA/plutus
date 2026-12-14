@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Mainlayout } from './layout/Mainlayout'
 import { SEITEN, HAUPTSEITEN } from './seiten'
 import { Platzhalterseite } from '../shared/seiten/Platzhalterseite'
-import { Ausgabedetail } from '../features/ausgaben/Ausgabedetail'
-import { Ausgabenliste } from '../features/ausgaben/Ausgabenliste'
-import { Startseite } from '../features/auswertung/Startseite'
-import { Einzelseite } from './layout/Einzelseite'
-import { Ausgabeformular } from '../features/ausgaben/Ausgabeformular'
-import { Kategoriedetail } from '../features/auswertung/Kategoriedetail'
+import { Ausgabedetailseite } from '../features/ausgaben/Ausgabedetailseite'
+import { Ausgabenseite } from '../features/ausgaben/Ausgabenseite'
+import { Uebersichtsseite } from '../features/auswertung/Uebersichtsseite'
+import { Einzellayout } from './layout/Einzellayout'
+import { Ausgabeformularseite } from '../features/ausgaben/Ausgabeformularseite'
+import { Kategoriedetailseite } from '../features/auswertung/Kategoriedetailseite'
 import { Ladefehlerseite } from '../shared/seiten/Ladefehlerseite'
 import { Haushaltsseite } from '../features/haushalte/Haushaltsseite'
 import { Ladeanzeige } from '../shared/ui/Ladeanzeige'
@@ -71,7 +71,7 @@ export function Haushaltsansicht({
         switch (ansicht.seite) {
             case SEITEN.UEBERSICHT:
                 return (
-                    <Startseite
+                    <Uebersichtsseite
                         ausgaben={daten.ausgaben}
                         kategorien={daten.kategorien}
                         personen={daten.personen}
@@ -82,7 +82,7 @@ export function Haushaltsansicht({
                     />
                 )
             case SEITEN.AUSGABEN:
-                return <Ausgabenliste
+                return <Ausgabenseite
                     ausgaben={daten.ausgaben}
                     kategorien={daten.kategorien}
                     personen={daten.personen}
@@ -95,7 +95,7 @@ export function Haushaltsansicht({
                     return <Platzhalterseite titel="Ausgabe nicht gefunden" />
                 }
                 return (
-                    <Ausgabedetail
+                    <Ausgabedetailseite
                         ausgabe={ausgabe}
                         kategorien={daten.kategorien}
                         personen={daten.personen}
@@ -108,7 +108,7 @@ export function Haushaltsansicht({
 
             case SEITEN.AUSGABE_NEU: {
                 return (
-                    <Ausgabeformular
+                    <Ausgabeformularseite
                         kategorien={daten.kategorien}
                         mitglieder={daten.mitglieder}
                         ehemaligeMitglieder={daten.ehemaligeMitglieder}
@@ -125,7 +125,7 @@ export function Haushaltsansicht({
                     return <Platzhalterseite titel="Ausgabe nicht gefunden" />
                 }
                 return (
-                    <Ausgabeformular
+                    <Ausgabeformularseite
                         ausgabe={ausgabe}
                         kategorien={daten.kategorien}
                         mitglieder={daten.mitglieder}
@@ -142,7 +142,7 @@ export function Haushaltsansicht({
                     return <Platzhalterseite titel="Kategorie nicht gefunden" />
                 }
                 return (
-                    <Kategoriedetail
+                    <Kategoriedetailseite
                         kategorie={kategorie}
                         ausgaben={daten.ausgaben}
                         kategorien={daten.kategorien}
@@ -182,22 +182,22 @@ export function Haushaltsansicht({
 
     if (daten.status === LADESTATUS.LAEDT) {
         return (
-            <Einzelseite>
+            <Einzellayout>
                 <Ladeanzeige text="Daten werden geladen …" />
-            </Einzelseite>
+            </Einzellayout>
         )
     }
 
     if (daten.status === LADESTATUS.FEHLER) {
         return (
-            <Einzelseite>
+            <Einzellayout>
                 <Ladefehlerseite onErneutVersuchen={daten.ladeErneut} onAbmelden={meldeAb} />
-            </Einzelseite>
+            </Einzellayout>
         )
     }
 
     if (!HAUPTSEITEN.includes(ansicht.seite)) {
-        return <Einzelseite>{zeigeSeite()}</Einzelseite>
+        return <Einzellayout>{zeigeSeite()}</Einzellayout>
     }
 
     return (

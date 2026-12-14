@@ -1,12 +1,12 @@
 /* ---------- Kategorien ---------- */
 
-/* Auf dem Smartphone bleibt die Startseite wie im Figma-Design */
-.startseite__letzte {
+/* Auf dem Smartphone bleibt die Übersicht wie im Figma-Design */
+.uebersichtsseite__letzte {
     display: none;
 }
 
 @media (min-width: 1024px) {
-    .startseite {
+    .uebersichtsseite {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         grid-template-rows: auto 1fr;
@@ -17,29 +17,29 @@
         padding-top: var(--abstand-4);
     }
 
-    .startseite__auswertung {
+    .uebersichtsseite__auswertung {
         grid-area: auswertung;
     }
 
-    .startseite__letzte {
+    .uebersichtsseite__letzte {
         display: block;
         grid-area: letzte;
     }
 
     /* Die Kategorien füllen die ganze Höhe der rechten Spalte */
-    .startseite__kategorien {
+    .uebersichtsseite__kategorien {
         display: flex;
         flex-direction: column;
         grid-area: kategorien;
     }
 
-    .startseite__kategorienliste {
+    .uebersichtsseite__kategorienliste {
         display: flex;
         flex: 1;
         flex-direction: column;
     }
 
-    .startseite__kategorienliste>li {
+    .uebersichtsseite__kategorienliste>li {
         display: grid;
         flex: 1;
     }

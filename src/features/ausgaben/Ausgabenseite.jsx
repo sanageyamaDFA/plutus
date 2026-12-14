@@ -3,11 +3,11 @@ import { AusgabenKarte } from './AusgabenKarte'
 import { Filterauswahl } from '../../shared/ui/Filterauswahl'
 import { gruppiereNachDatum } from './ausgabenAbfragen'
 import { formatiereTagesueberschrift, heuteAlsIsoDatum } from '../../shared/lib/datum'
-import './Ausgabenliste.css'
+import './Ausgabenseite.css'
 
 const ALLE = 'alle'
 
-export function Ausgabenliste({ ausgaben, kategorien, personen, onAusgabeAuswahl }) {
+export function Ausgabenseite({ ausgaben, kategorien, personen, onAusgabeAuswahl }) {
     const [kategorieFilter, setKategorieFilter] = useState(ALLE)
 
     const gefilterteAusgaben =
@@ -23,7 +23,7 @@ export function Ausgabenliste({ ausgaben, kategorien, personen, onAusgabeAuswahl
     ]
 
     return (
-        <div className="ausgabenliste">
+        <div className="ausgabenseite">
             <h1 className="seitentitel">Ausgaben</h1>
             <Filterauswahl
                 optionen={filteroptionen}
@@ -37,8 +37,8 @@ export function Ausgabenliste({ ausgaben, kategorien, personen, onAusgabeAuswahl
             )}
 
             {tage.map((tag) => (
-                <section key={tag.datum} className="ausgabenliste__tag">
-                    <h2 className="ausgabenliste__datum">
+                <section key={tag.datum} className="ausgabenseite__tag">
+                    <h2 className="ausgabenseite__datum">
                         {formatiereTagesueberschrift(tag.datum, heute)}
                     </h2>
                     <AusgabenKarte

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Einzelseite } from './layout/Einzelseite'
+import { Einzellayout } from './layout/Einzellayout'
 import { Ladeanzeige } from '../shared/ui/Ladeanzeige'
 import { HaushalteContext } from './HaushalteContext'
 import { useSitzung } from './SitzungContext'
 import { Haushaltsansicht } from './Haushaltsansicht'
 import { useHaushaltsverwaltung } from '../features/haushalte/useHaushaltsverwaltung'
 import { LADESTATUS } from '../shared/hooks/useServerdaten'
-import { KeinHaushaltseite } from '../features/haushalte/KeinHaushaltseite'
+import { Einstiegsseite } from '../features/haushalte/Einstiegsseite'
 import { Ladefehlerseite } from '../shared/seiten/Ladefehlerseite'
 import { heuteAlsIsoDatum } from '../shared/lib/datum'
 import { ZEITRAUMARTEN } from '../features/auswertung/zeitraum'
@@ -21,25 +21,25 @@ export function Hauptanwendung() {
 
     if (verwaltung.status === LADESTATUS.LAEDT) {
         return (
-            <Einzelseite>
+            <Einzellayout>
                 <Ladeanzeige text="Haushalte werden geladen …" />
-            </Einzelseite>
+            </Einzellayout>
         )
     }
 
     if (verwaltung.status === LADESTATUS.FEHLER) {
         return (
-            <Einzelseite>
+            <Einzellayout>
                 <Ladefehlerseite onErneutVersuchen={verwaltung.ladeErneut} onAbmelden={meldeAb} />
-            </Einzelseite>
+            </Einzellayout>
         )
     }
 
     if (!verwaltung.aktiverHaushalt) {
         return (
-            <Einzelseite>
-                <KeinHaushaltseite onHaushaltAnlegen={verwaltung.legeHaushaltAn} onAbmelden={meldeAb} />
-            </Einzelseite>
+            <Einzellayout>
+                <Einstiegsseite onHaushaltAnlegen={verwaltung.legeHaushaltAn} onAbmelden={meldeAb} />
+            </Einzellayout>
         )
     }
 

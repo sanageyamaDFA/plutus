@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Haushaltsformular } from './Haushaltsformular'
 import { Button } from '../../shared/ui/Button'
-import './KeinHaushaltseite.css'
+import './Einstiegsseite.css'
 
-export function KeinHaushaltseite({ onHaushaltAnlegen, onAbmelden }) {
+export function Einstiegsseite({ onHaushaltAnlegen, onAbmelden }) {
     const [istFormularOffen, setIstFormularOffen] = useState(false)
 
     return (
-        <div className="kein-haushalt">
+        <div className="einstiegsseite">
             <h1 className="seitentitel">Noch kein Haushalt</h1>
             <p className="leerhinweis">Lege einen Haushalt an, um deine Ausgaben zu erfassen.</p>
             <Button onClick={() => setIstFormularOffen(true)}>Haushalt anlegen</Button>

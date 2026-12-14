@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useHaushalte } from '../HaushalteContext'
 import { useSitzung } from '../SitzungContext'
 import { Haushaltsformular } from '../../features/haushalte/Haushaltsformular'
-import { Haushaltswahl } from '../../features/haushalte/Haushaltswahl'
+import { Haushaltsauswahl } from '../../features/haushalte/Haushaltsauswahl'
 import { Kopfzeile } from './Kopfzeile'
 import { Navigationsleiste } from './Navigationsleiste'
 import { Seitenmenue } from './Seitenmenue'
@@ -10,7 +10,7 @@ import './Mainlayout.css'
 
 const DIALOGE = Object.freeze({
     MENUE: 'menue',
-    HAUSHALTSWAHL: 'haushaltswahl',
+    HAUSHALTSAUSWAHL: 'haushaltsauswahl',
     NEUER_HAUSHALT: 'neuer-haushalt',
 })
 
@@ -35,7 +35,7 @@ export function Mainlayout({ mitglieder, aktiveSeite, onNavigation, onNeueAusgab
                     haushaltsName={aktiverHaushalt.name}
                     mitglieder={mitglieder}
                     onMenueOeffnen={() => setOffenerDialog(DIALOGE.MENUE)}
-                    onHaushaltswahlOeffnen={() => setOffenerDialog(DIALOGE.HAUSHALTSWAHL)}
+                    onHaushaltsauswahlOeffnen={() => setOffenerDialog(DIALOGE.HAUSHALTSAUSWAHL)}
                 />
             </div>
             <main className="mainlayout__inhalt">{children}</main>
@@ -53,13 +53,13 @@ export function Mainlayout({ mitglieder, aktiveSeite, onNavigation, onNeueAusgab
                 onAbmelden={meldeAb}
                 onSchliessen={() => schliesse(DIALOGE.MENUE)}
             />
-            <Haushaltswahl
-                offen={offenerDialog === DIALOGE.HAUSHALTSWAHL}
+            <Haushaltsauswahl
+                offen={offenerDialog === DIALOGE.HAUSHALTSAUSWAHL}
                 haushalte={haushalte}
                 aktiveId={aktiverHaushalt.id}
                 onAuswahl={wechsleHaushalt}
                 onNeuerHaushalt={() => setOffenerDialog(DIALOGE.NEUER_HAUSHALT)}
-                onSchliessen={() => schliesse(DIALOGE.HAUSHALTSWAHL)}
+                onSchliessen={() => schliesse(DIALOGE.HAUSHALTSAUSWAHL)}
             />
             {offenerDialog === DIALOGE.NEUER_HAUSHALT && (
                 // Nach dem Anlegen wechselt die App in den neuen Haushalt und baut die Ansicht neu auf

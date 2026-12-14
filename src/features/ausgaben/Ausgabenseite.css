@@ -1,8 +1,8 @@
-.ausgabenliste__tag+.ausgabenliste__tag {
+.ausgabenseite__tag+.ausgabenseite__tag {
     margin-top: var(--abstand-5);
 }
 
-.ausgabenliste__datum {
+.ausgabenseite__datum {
     margin-bottom: var(--abstand-2);
     font-size: var(--schrift-normal);
     font-weight: 400;
@@ -10,7 +10,7 @@
 }
 
 @media (min-width: 1024px) {
-    .ausgabenliste {
+    .ausgabenseite {
         max-width: none;
     }
 }

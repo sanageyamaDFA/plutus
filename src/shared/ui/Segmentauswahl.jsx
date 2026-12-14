@@ -1,15 +1,15 @@
 import { useId } from 'react'
-import './Segmentwahl.css'
+import './Segmentauswahl.css'
 
-export function Segmentwahl({ legende, optionen, gewaehlterWert, onAuswahl }) {
+export function Segmentauswahl({ legende, optionen, gewaehlterWert, onAuswahl }) {
     const gruppenName = useId()
 
     return (
-        <fieldset className="segmentwahl">
+        <fieldset className="segmentauswahl">
             <legend className="formularlabel">{legende}</legend>
-            <div className="segmentwahl__optionen">
+            <div className="segmentauswahl__optionen">
                 {optionen.map((option) => (
-                    <label key={option.wert} className="segmentwahl__option">
+                    <label key={option.wert} className="segmentauswahl__option">
                         <input
                             type="radio"
                             className="visuell-versteckt"

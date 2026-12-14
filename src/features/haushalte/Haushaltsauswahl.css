@@ -1,14 +1,14 @@
-.haushaltswahl {
+.haushaltsauswahl {
     overflow: hidden;
     border: 1px solid var(--farbe-linie);
     border-radius: var(--radius-mittel);
 }
 
-.haushaltswahl>li+li {
+.haushaltsauswahl>li+li {
     border-top: 1px solid var(--farbe-linie);
 }
 
-.haushaltswahl__option {
+.haushaltsauswahl__option {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -19,15 +19,15 @@
     text-align: left;
 }
 
-.haushaltswahl__option:hover {
+.haushaltsauswahl__option:hover {
     background-color: var(--farbe-hintergrund);
 }
 
-.haushaltswahl__option[aria-current='true'] {
+.haushaltsauswahl__option[aria-current='true'] {
     font-weight: 600;
 }
 
-.haushaltswahl__option svg {
+.haushaltsauswahl__option svg {
     width: 18px;
     height: 18px;
 }

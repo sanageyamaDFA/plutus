@@ -9,12 +9,12 @@ import {
     berechneGesamtbetrag,
     berechneKategorieSummen,
 } from './berechnungen'
-import './Startseite.css'
+import './Uebersichtsseite.css'
 
 
 const ANZAHL_LETZTE_AUSGABEN = 5
 
-export function Startseite({ ausgaben, kategorien, personen, zeitraum, onZeitraumAenderung, onAusgabeAuswahl, onKategorieAuswahl }) {
+export function Uebersichtsseite({ ausgaben, kategorien, personen, zeitraum, onZeitraumAenderung, onAusgabeAuswahl, onKategorieAuswahl }) {
 
     const ausgabenImZeitraum = filtereNachZeitraum(ausgaben, zeitraum)
     const kategorieSummen = berechneKategorieSummen(ausgabenImZeitraum, kategorien)
@@ -25,18 +25,18 @@ export function Startseite({ ausgaben, kategorien, personen, zeitraum, onZeitrau
 
 
     return (
-        <div className="startseite">
+        <div className="uebersichtsseite">
             <h1 className="visuell-versteckt">Übersicht</h1>
-            <div className="startseite__auswertung">
+            <div className="uebersichtsseite__auswertung">
                 <Zeitraumsteuerung zeitraum={zeitraum} onAenderung={onZeitraumAenderung} />
                 <Ringdiagramm eintraege={kategorieSummen} beschriftung={`Ausgaben ${beschreibeZeitraum(zeitraum)}`} />
             </div>
-            <section className="kategorien startseite__kategorien">
+            <section className="kategorien uebersichtsseite__kategorien">
                 <h2 className="abschnittstitel">Kategorien</h2>
                 {kategorieSummen.length === 0 ? (
                     <p className="leerhinweis">Für diesen Zeitraum gibt es noch keine Ausgaben.</p>
                 ) : (
-                    <ul className="kartenliste startseite__kategorienliste">
+                    <ul className="kartenliste uebersichtsseite__kategorienliste">
                         {kategorieSummen.map((kategorie) => (
                             <li key={kategorie.id}>
                                 <KategorieEintrag
@@ -54,7 +54,7 @@ export function Startseite({ ausgaben, kategorien, personen, zeitraum, onZeitrau
             </section>
 
             {letzteAusgaben.length > 0 && (
-                <section className="startseite__letzte">
+                <section className="uebersichtsseite__letzte">
                     <h2 className="abschnittstitel">Letzte Ausgaben</h2>
                     <AusgabenKarte
                         ausgaben={letzteAusgaben}

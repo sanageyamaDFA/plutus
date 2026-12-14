@@ -4,14 +4,14 @@ import { Aktionsleiste } from '../../shared/ui/Aktionsleiste'
 import { Button } from '../../shared/ui/Button'
 import { Eingabefeld } from '../../shared/ui/Eingabefeld'
 import { Fehlermeldung } from '../../shared/ui/Fehlermeldung'
-import { Kategoriewahl } from '../kategorien/Kategoriewahl'
-import { Segmentwahl } from '../../shared/ui/Segmentwahl'
+import { Kategorieauswahl } from '../kategorien/Kategorieauswahl'
+import { Segmentauswahl } from '../../shared/ui/Segmentauswahl'
 import { formuliereFehlermeldung } from '../../shared/api/apiClient'
 import { pruefeEingaben } from './ausgabenAbfragen'
 import { betragAlsEingabe, leseBetrag } from '../../shared/lib/zahlenformat'
 import { findeNachId } from '../../shared/lib/listen'
 import { heuteAlsIsoDatum } from '../../shared/lib/datum'
-import './Ausgabeformular.css'
+import './Ausgabeformularseite.css'
 
 function erstelleAnfangswerte(ausgabe, kategorien, aktuellesMitgliedId) {
     if (ausgabe) {
@@ -43,7 +43,7 @@ function erstelleZahleroptionen(mitglieder, ehemaligeMitglieder, bisherigerZahle
     return optionen
 }
 
-export function Ausgabeformular({
+export function Ausgabeformularseite({
     ausgabe,
     kategorien,
     mitglieder,
@@ -96,28 +96,28 @@ export function Ausgabeformular({
     const zahleroptionen = erstelleZahleroptionen(mitglieder, ehemaligeMitglieder, ausgabe?.bezahltVon)
 
     return (
-        <form className="ausgabeformular" onSubmit={speichere} noValidate>
-            <header className="ausgabeformular__kopf">
+        <form className="ausgabeformularseite" onSubmit={speichere} noValidate>
+            <header className="ausgabeformularseite__kopf">
                 <button
                     type="button"
-                    className="ausgabeformular__schliessen"
+                    className="ausgabeformularseite__schliessen"
                     aria-label="Schließen ohne zu speichern"
                     onClick={onSchliessen}
                 >
                     <X />
                 </button>
-                <h1 className="ausgabeformular__titel">
+                <h1 className="ausgabeformularseite__titel">
                     {istBearbeitung ? 'Ausgabe bearbeiten' : 'Neue Ausgabe'}
                 </h1>
             </header>
 
-            <div className="ausgabeformular__betrag">
+            <div className="ausgabeformularseite__betrag">
                 <label htmlFor={betragId} className="visuell-versteckt">
                     Betrag in Euro
                 </label>
                 <input
                     id={betragId}
-                    className="ausgabeformular__betrag-eingabe"
+                    className="ausgabeformularseite__betrag-eingabe"
                     inputMode="decimal"
                     autoComplete="off"
                     placeholder="0,00"
@@ -126,12 +126,12 @@ export function Ausgabeformular({
                     aria-describedby={fehler.betrag ? betragFehlerId : undefined}
                     onChange={(ereignis) => aendere('betrag', ereignis.target.value)}
                 />
-                <span className="ausgabeformular__waehrung" aria-hidden="true">
+                <span className="ausgabeformularseite__waehrung" aria-hidden="true">
                     €
                 </span>
             </div>
             {fehler.betrag && (
-                <p id={betragFehlerId} className="ausgabeformular__betragsfehler">
+                <p id={betragFehlerId} className="ausgabeformularseite__betragsfehler">
                     {fehler.betrag}
                 </p>
             )}
@@ -144,7 +144,7 @@ export function Ausgabeformular({
                 onChange={(ereignis) => aendere('beschreibung', ereignis.target.value)}
             />
 
-            <Kategoriewahl
+            <Kategorieauswahl
                 kategorien={kategorien}
                 gewaehlteId={eingaben.kategorieId}
                 onAuswahl={(kategorieId) => aendere('kategorieId', kategorieId)}
@@ -159,7 +159,7 @@ export function Ausgabeformular({
             />
 
             {mitglieder.length > 1 && (
-                <Segmentwahl
+                <Segmentauswahl
                     legende="Bezahlt von"
                     optionen={zahleroptionen}
                     gewaehlterWert={eingaben.bezahltVon}

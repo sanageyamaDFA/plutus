@@ -1,5 +1,5 @@
 import { Ladeanzeige } from '../shared/ui/Ladeanzeige'
-import { Einzelseite } from './layout/Einzelseite'
+import { Einzellayout } from './layout/Einzellayout'
 import { ANMELDESTATUS, useAnmeldung } from '../features/anmeldung/useAnmeldung'
 import { SitzungContext } from './SitzungContext'
 import { Hauptanwendung } from './Hauptanwendung'
@@ -11,17 +11,17 @@ export function App() {
 
   if (anmeldung.status === ANMELDESTATUS.PRUEFEND) {
     return (
-      <Einzelseite>
+      <Einzellayout>
         <Ladeanzeige text="Anmeldung wird geprüft …" />
-      </Einzelseite>
+      </Einzellayout>
     )
   }
 
   if (anmeldung.status === ANMELDESTATUS.ABGEMELDET) {
     return (
-      <Einzelseite>
+      <Einzellayout>
         <Anmeldeseite onAnmelden={anmeldung.meldeAn} />
-      </Einzelseite>
+      </Einzellayout>
     )
   }
 

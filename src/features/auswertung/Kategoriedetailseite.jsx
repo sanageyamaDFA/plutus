@@ -5,9 +5,9 @@ import { filtereNachZeitraum, sortiereNeuesteZuerst } from '../ausgaben/ausgaben
 import { berechneAnteil, berechneGesamtbetrag } from './berechnungen'
 import { formatiereEuro } from '../../shared/lib/zahlenformat'
 import { beschreibeZeitraum } from './zeitraum'
-import './Kategoriedetail.css'
+import './Kategoriedetailseite.css'
 
-export function Kategoriedetail({
+export function Kategoriedetailseite({
     kategorie,
     ausgaben,
     kategorien,
@@ -28,10 +28,10 @@ export function Kategoriedetail({
         <>
             <ZurueckButton onClick={onZurueck} />
 
-            <header className="kategoriedetail__kopf">
+            <header className="kategoriedetailseite__kopf">
                 <KategorieSymbol symbol={kategorie.symbol} farbe={kategorie.farbe} groesse="gross" />
-                <h1 className="kategoriedetail__titel">{kategorie.name}</h1>
-                <p className="kategoriedetail__zusammenfassung">
+                <h1 className="kategoriedetailseite__titel">{kategorie.name}</h1>
+                <p className="kategoriedetailseite__zusammenfassung">
                     {formatiereEuro(summe)} {beschreibung} · {Math.round(anteil)} %
                 </p>
             </header>

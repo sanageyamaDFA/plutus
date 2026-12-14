@@ -10,18 +10,18 @@ import { ZurueckButton } from '../../shared/ui/ZurueckButton'
 import { formatiereDatum } from '../../shared/lib/datum'
 import { formatiereEuro } from '../../shared/lib/zahlenformat'
 import { findeNachId } from '../../shared/lib/listen'
-import './Ausgabedetail.css'
+import './Ausgabedetailseite.css'
 
 function Detailzeile({ bezeichnung, children }) {
     return (
-        <div className="ausgabedetail__zeile">
-            <dt className="ausgabedetail__bezeichnung">{bezeichnung}</dt>
-            <dd className="ausgabedetail__wert">{children}</dd>
+        <div className="ausgabedetailseite__zeile">
+            <dt className="ausgabedetailseite__bezeichnung">{bezeichnung}</dt>
+            <dd className="ausgabedetailseite__wert">{children}</dd>
         </div>
     )
 }
 
-export function Ausgabedetail({ ausgabe, kategorien, personen, onZurueck, onBearbeiten, onLoeschen }) {
+export function Ausgabedetailseite({ ausgabe, kategorien, personen, onZurueck, onBearbeiten, onLoeschen }) {
     const [istLoeschdialogOffen, setIstLoeschdialogOffen] = useState(false)
     const [istLoeschend, setIstLoeschend] = useState(false)
     const [loeschfehler, setLoeschfehler] = useState(null)
@@ -44,12 +44,12 @@ export function Ausgabedetail({ ausgabe, kategorien, personen, onZurueck, onBear
         <>
             <ZurueckButton onClick={onZurueck} />
 
-            <header className="ausgabedetail__kopf">
-                <p className="ausgabedetail__betrag">{formatiereEuro(ausgabe.betrag)}</p>
-                <h1 className="ausgabedetail__beschreibung">{ausgabe.beschreibung}</h1>
+            <header className="ausgabedetailseite__kopf">
+                <p className="ausgabedetailseite__betrag">{formatiereEuro(ausgabe.betrag)}</p>
+                <h1 className="ausgabedetailseite__beschreibung">{ausgabe.beschreibung}</h1>
             </header>
 
-            <dl className="ausgabedetail__karte">
+            <dl className="ausgabedetailseite__karte">
                 <Detailzeile bezeichnung="Kategorie">
                     <KategorieSymbol symbol={kategorie.symbol} farbe={kategorie.farbe} />
                     {kategorie.name}

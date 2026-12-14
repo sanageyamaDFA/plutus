@@ -1,18 +1,18 @@
 import { Check, Plus } from 'lucide-react'
 import { Bottomsheet } from '../../shared/ui/Bottomsheet'
 import { Button } from '../../shared/ui/Button'
-import './Haushaltswahl.css'
+import './Haushaltsauswahl.css'
 
-export function Haushaltswahl({ offen, haushalte, aktiveId, onAuswahl, onNeuerHaushalt, onSchliessen }) {
+export function Haushaltsauswahl({ offen, haushalte, aktiveId, onAuswahl, onNeuerHaushalt, onSchliessen }) {
     return (
         <Bottomsheet offen={offen} titel="Haushalt wechseln" onSchliessen={onSchliessen}>
-            <ul className="haushaltswahl">
+            <ul className="haushaltsauswahl">
                 {haushalte.map((haushalt) => {
                     const istAktiv = haushalt.id === aktiveId
                     return (
                         <li key={haushalt.id}>
                             <button
-                                className="haushaltswahl__option"
+                                className="haushaltsauswahl__option"
                                 aria-current={istAktiv ? 'true' : undefined}
                                 onClick={() => onAuswahl(haushalt.id)}
                             >

@@ -89,7 +89,7 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-/* Nur für Screenreader sichtbar, z. B. die h1 der Startseite */
+/* Nur für Screenreader sichtbar, z. B. die h1 der Übersicht */
 .visuell-versteckt {
   position: absolute;
   width: 1px;

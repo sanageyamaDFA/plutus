@@ -1,4 +1,4 @@
-.kategoriedetail__kopf {
+.kategoriedetailseite__kopf {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -7,12 +7,12 @@
     text-align: center;
 }
 
-.kategoriedetail__titel {
+.kategoriedetailseite__titel {
     font-size: var(--schrift-seitentitel);
     font-weight: 600;
 }
 
-.kategoriedetail__zusammenfassung {
+.kategoriedetailseite__zusammenfassung {
     font-size: var(--schrift-normal);
     color: var(--farbe-text-sekundaer);
 }
