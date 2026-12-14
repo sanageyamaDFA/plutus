@@ -3,7 +3,7 @@ import { STANDARDKATEGORIEN } from '../kategorien/standardkategorien.js'
 export const nutzer = [
     { id: 'm1', name: 'Leandro', initial: 'L', farbe: 'salbei', email: 'leandro@beispiel.de' },
     { id: 'm2', name: 'Max', initial: 'M', farbe: 'sand', email: 'max@beispiel.de' },
-    { id: 'm3', name: 'Lia', initial: 'J', farbe: 'nebelblau', email: 'lia@beispiel.de' },
+    { id: 'm3', name: 'Lia', initial: 'L', farbe: 'nebelblau', email: 'lia@beispiel.de' },
 ]
 
 export const haushalte = [
