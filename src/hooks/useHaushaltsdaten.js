@@ -42,10 +42,14 @@ export function useHaushaltsdaten(zugang, haushaltId) {
         }))
     }
 
+    const mitglieder = daten.haushalt?.mitglieder ?? []
+    const ehemaligeMitglieder = daten.haushalt?.ehemaligeMitglieder ?? []
+
     return {
         status,
-        haushalt: daten.haushalt,
-        mitglieder: daten.haushalt?.mitglieder ?? [],
+        mitglieder,
+        ehemaligeMitglieder,
+        personen: [...mitglieder, ...ehemaligeMitglieder],
         kategorien: daten.kategorien,
         ausgaben: daten.ausgaben,
         ladeErneut,

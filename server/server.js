@@ -21,7 +21,7 @@ app.use((req, res) => {
     res.status(404).json({ fehler: 'Endpunkt nicht gefunden.' })
 })
 
-app.use((fehler, req, res, next) => {
+app.use((fehler, req, res, _next) => {
     if (fehler.type === 'entity.parse.failed') {
         return res.status(400).json({ fehler: 'Der Anfragekörper ist kein gültiges JSON.' })
     }

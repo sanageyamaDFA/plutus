@@ -1,0 +1,25 @@
+.haushaltsseite__abschnitt {
+    margin-bottom: var(--abstand-6);
+}
+
+.haushaltsseite__hinweis {
+    margin-top: var(--abstand-2);
+    font-size: var(--schrift-klein);
+    color: var(--farbe-text-sekundaer);
+}
+
+.haushaltsseite__aktionen {
+    display: grid;
+    gap: var(--abstand-3);
+    margin-top: var(--abstand-6);
+}
+
+@media (min-width: 1024px) {
+    .haushaltsseite {
+        max-width: 640px;
+    }
+
+    .haushaltsseite__aktionen {
+        grid-template-columns: repeat(2, max-content);
+    }
+}

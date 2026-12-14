@@ -66,4 +66,14 @@ export const ausgabenRepository = {
         const ergebnis = await ausgaben.deleteOne(filter(haushaltId, id))
         return ergebnis.deletedCount === 1
     },
+
+    async loescheAlle(haushaltId) {
+        await ausgaben.deleteMany({ haushaltId: alsObjectId(haushaltId) })
+    },
+
+    // Alle Personen, die im Haushalt schon einmal etwas bezahlt haben
+    async findeZahlerIds(haushaltId) {
+        const ids = await ausgaben.distinct('bezahltVon', { haushaltId: alsObjectId(haushaltId) })
+        return ids.map(alsText)
+    },
 }

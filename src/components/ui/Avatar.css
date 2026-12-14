@@ -8,6 +8,7 @@
   border-radius: 50%;
   font-size: var(--schrift-klein);
   font-weight: 600;
+  flex-shrink: 0;
 }
 
 /* Der zweite Avatar überlappt den ersten leicht */

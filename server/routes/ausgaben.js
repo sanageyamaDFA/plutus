@@ -2,21 +2,22 @@ import { Router } from 'express'
 import { ausgabenRepository } from '../repositories/ausgaben.js'
 import { bereinigeAusgabe, pruefeAusgabe } from '../validation/ausgaben.js'
 import { kategorienRepository } from '../repositories/kategorien.js'
+import { hatFehler } from '../validation/allgemein.js'
 
 export const ausgabenRouter = Router()
 
 const NICHT_GEFUNDEN = { fehler: 'Ausgabe nicht gefunden.' }
 
-
-async function pruefeAnfrage(req) {
+async function pruefeAnfrage(req, bisherigeAusgabe) {
     const kategorien = await kategorienRepository.findeAlle(req.haushaltId)
+    const zahlerIds = bisherigeAusgabe
+        ? [...req.haushalt.mitgliedIds, bisherigeAusgabe.bezahltVon]
+        : req.haushalt.mitgliedIds
+
     return pruefeAusgabe(req.body, {
         kategorieIds: kategorien.map((kategorie) => kategorie.id),
-        mitgliedIds: req.haushalt.mitgliedIds,
+        zahlerIds,
     })
-}
-function hatFehler(fehler) {
-    return Object.keys(fehler).length > 0
 }
 
 ausgabenRouter.get('/', async (req, res) => {
@@ -45,7 +46,7 @@ ausgabenRouter.put('/:id', async (req, res) => {
     if (!vorhanden) {
         return res.status(404).json(NICHT_GEFUNDEN)
     }
-    const fehler = await pruefeAnfrage(req)
+    const fehler = await pruefeAnfrage(req, vorhanden)
     if (hatFehler(fehler)) {
         return res.status(400).json({ fehler: 'Ungültige Eingaben.', felder: fehler })
     }

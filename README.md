@@ -75,6 +75,7 @@ npm run dev       # Oberfläche unter http://localhost:5173 (zweites Terminal)
 | --- | --- |
 | leandro@beispiel.de | plutus |
 | max@beispiel.de | plutus |
+| lia@beispiel.de | plutus |
  
 Beide gehören zum Haushalt „Unser Haushalt“, Leandro zusätzlich zum Haushalt „Privat“.
  

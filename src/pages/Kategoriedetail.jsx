@@ -11,7 +11,7 @@ export function Kategoriedetail({
     kategorie,
     ausgaben,
     kategorien,
-    mitglieder,
+    personen,
     zeitraum,
     onZurueck,
     onAusgabeAuswahl,
@@ -48,7 +48,7 @@ export function Kategoriedetail({
                         <AusgabenKarte
                             ausgaben={ausgabenDerKategorie}
                             kategorien={kategorien}
-                            mitglieder={mitglieder}
+                            personen={personen}
                             onAuswahl={onAusgabeAuswahl}
                         />
                     )}

@@ -1,3 +1,5 @@
+import { istObjekt } from './allgemein.js'
+
 const ISO_DATUM = /^\d{4}-\d{2}-\d{2}$/
 const MAX_LAENGE_BESCHREIBUNG = 100
 const MAX_LAENGE_NOTIZ = 500
@@ -6,8 +8,8 @@ function istGueltigesDatum(text) {
     return typeof text === 'string' && ISO_DATUM.test(text) && !Number.isNaN(Date.parse(text))
 }
 
-export function pruefeAusgabe(daten, { kategorieIds, mitgliedIds }) {
-    if (typeof daten !== 'object' || daten === null || Array.isArray(daten)) {
+export function pruefeAusgabe(daten, { kategorieIds, zahlerIds }) {
+    if (!istObjekt(daten)) {
         return { allgemein: 'Erwartet wird ein Objekt mit den Daten der Ausgabe.' }
     }
 
@@ -27,7 +29,7 @@ export function pruefeAusgabe(daten, { kategorieIds, mitgliedIds }) {
     if (!istGueltigesDatum(daten.datum)) {
         fehler.datum = 'Muss ein gültiges Datum im Format JJJJ-MM-TT sein.'
     }
-    if (!mitgliedIds.includes(daten.bezahltVon)) {
+    if (!zahlerIds.includes(daten.bezahltVon)) {
         fehler.bezahltVon = 'Unbekanntes Mitglied des Haushalts.'
     }
     if (daten.notiz !== undefined && typeof daten.notiz !== 'string') {

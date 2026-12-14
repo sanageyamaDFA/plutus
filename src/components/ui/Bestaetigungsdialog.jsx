@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import { Button } from './Button'
 import './Bestaetigungsdialog.css'
 import { useModalerDialog } from '../../hooks/useModalerDialog'
@@ -8,6 +8,7 @@ export function Bestaetigungsdialog({
     titel,
     text,
     bestaetigung,
+    bestaetigtText,
     istBeschaeftigt = false,
     onBestaetigen,
     onSchliessen,
@@ -31,7 +32,7 @@ export function Bestaetigungsdialog({
                     Abbrechen
                 </Button>
                 <Button variante="destruktiv" onClick={onBestaetigen} disabled={istBeschaeftigt}>
-                    {istBeschaeftigt ? 'Wird gelöscht …' : bestaetigung}
+                    {istBeschaeftigt ? bestaetigtText : bestaetigung}
                 </Button>
             </div>
         </dialog>

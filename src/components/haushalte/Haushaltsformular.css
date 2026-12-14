@@ -1,0 +1,5 @@
+.haushaltsformular {
+    display: flex;
+    flex-direction: column;
+    gap: var(--abstand-4);
+}

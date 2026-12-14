@@ -50,7 +50,7 @@ export function formuliereFehlermeldung(fehler) {
         case 401:
             return 'Deine Anmeldung ist nicht mehr gültig. Bitte melde dich erneut an.'
         case 404:
-            return 'Diese Ausgabe gibt es nicht mehr. Vielleicht wurde sie inzwischen gelöscht.'
+            return 'Das gibt es nicht mehr. Vielleicht wurde es inzwischen gelöscht.'
         default:
             return 'Etwas ist schiefgelaufen. Bitte versuche es später erneut.'
     }

@@ -1,12 +1,12 @@
 import { findeNachId } from '../../utils/listen'
 import { AusgabeEintrag } from './AusgabeEintrag'
 
-export function AusgabenKarte({ ausgaben, kategorien, mitglieder, onAuswahl }) {
+export function AusgabenKarte({ ausgaben, kategorien, personen, onAuswahl }) {
     return (
         <ul className="kartenliste">
             {ausgaben.map((ausgabe) => {
                 const kategorie = findeNachId(kategorien, ausgabe.kategorieId)
-                const person = findeNachId(mitglieder, ausgabe.bezahltVon)
+                const person = findeNachId(personen, ausgabe.bezahltVon)
 
                 return (
                     <li key={ausgabe.id}>

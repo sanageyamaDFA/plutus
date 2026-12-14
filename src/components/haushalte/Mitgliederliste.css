@@ -1,0 +1,32 @@
+.mitgliederliste__eintrag {
+    display: flex;
+    align-items: center;
+    gap: var(--abstand-3);
+    min-height: 64px;
+    padding: var(--abstand-3) var(--abstand-4);
+}
+
+.mitgliederliste__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.mitgliederliste__name {
+    font-size: var(--schrift-normal);
+    font-weight: 500;
+}
+
+.mitgliederliste__du {
+    font-weight: 400;
+    color: var(--farbe-text-sekundaer);
+}
+
+.mitgliederliste__email {
+    overflow: hidden;
+    font-size: var(--schrift-klein);
+    color: var(--farbe-text-sekundaer);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

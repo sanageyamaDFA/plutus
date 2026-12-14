@@ -9,3 +9,7 @@ export function alsObjectId(text) {
 export function alsText(objectId) {
     return objectId.toHexString()
 }
+
+export function erzeugeId() {
+    return alsText(new ObjectId())
+}

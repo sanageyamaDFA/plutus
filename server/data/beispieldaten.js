@@ -3,6 +3,7 @@ import { STANDARDKATEGORIEN } from './standardkategorien.js'
 export const nutzer = [
     { id: 'm1', name: 'Leandro', initial: 'L', farbe: 'salbei', email: 'leandro@beispiel.de' },
     { id: 'm2', name: 'Max', initial: 'M', farbe: 'sand', email: 'max@beispiel.de' },
+    { id: 'm3', name: 'Lia', initial: 'J', farbe: 'nebelblau', email: 'lia@beispiel.de' },
 ]
 
 export const haushalte = [
@@ -63,6 +64,7 @@ export const ausgaben = [
     gemeinsam(22, 'Stromabschlag', 8500, 'k2', '2026-10-01', 'm1'),
     gemeinsam(23, 'Rewe', 3990, 'k1', '2026-09-29', 'm1'),
     gemeinsam(24, 'Tankstelle', 6140, 'k4', '2026-09-28', 'm2'),
+    gemeinsam(25, 'Abschiedsfeier', 4500, 'k3', '2026-09-26', 'm3', 'Lia zieht aus'),
 
     privat(101, 'Fitnessstudio', 2990, 'p5', '2026-12-01', 'm1'),
     privat(102, 'Buchhandlung', 2390, 'p3', '2026-12-02', 'm1', 'Geschenk für mich'),

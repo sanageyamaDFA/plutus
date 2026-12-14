@@ -21,12 +21,19 @@ function beschreibeVergleich(summe, summeVorher, vorzeitraum) {
     return `${formatiereVeraenderung(veraenderung)} gegenüber ${formatiereEuro(summeVorher)} ${zeitangabe}`
 }
 
-export function Statistikseite({ ausgaben, mitglieder, zeitraum, onZeitraumAenderung }) {
+function berechneAnteileNachPerson(ausgaben, mitglieder, ehemaligeMitglieder) {
+    return [
+        ...berechnePersonenSummen(ausgaben, mitglieder),
+        ...berechnePersonenSummen(ausgaben, ehemaligeMitglieder).filter((person) => person.betrag > 0),
+    ]
+}
+
+export function Statistikseite({ ausgaben, mitglieder, ehemaligeMitglieder = [], zeitraum, onZeitraumAenderung }) {
     const ausgabenImZeitraum = filtereNachZeitraum(ausgaben, zeitraum)
     const summe = berechneGesamtbetrag(ausgabenImZeitraum)
     const vorzeitraum = verschiebeZeitraum(zeitraum, -1)
     const summeVorher = summiereZeitraum(ausgaben, vorzeitraum)
-    const personen = berechnePersonenSummen(ausgabenImZeitraum, mitglieder)
+    const personen = berechneAnteileNachPerson(ausgabenImZeitraum, mitglieder, ehemaligeMitglieder)
 
     const verlauf = ermittleVerlauf(zeitraum).map((abschnitt) => ({
         ...abschnitt,

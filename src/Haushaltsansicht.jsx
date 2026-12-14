@@ -9,7 +9,10 @@ import { Einzelseite } from './components/layout/Einzelseite'
 import { Ausgabeformular } from './pages/Ausgabeformular'
 import { Kategoriedetail } from './pages/Kategoriedetail'
 import { Ladefehlerseite } from './pages/Ladefehlerseite'
+import { Haushaltsseite } from './pages/Haushaltsseite'
 import { Ladeanzeige } from './components/ui/Ladeanzeige'
+import { useHaushalte } from './context/HaushalteContext'
+import { useSitzung } from './context/SitzungContext'
 import { useHaushaltsdaten } from './hooks/useHaushaltsdaten'
 import { LADESTATUS } from './hooks/useServerdaten'
 import { findeNachId } from './utils/listen'
@@ -17,16 +20,14 @@ import './App.css'
 import { Statistikseite } from './pages/Statistikseite'
 
 
+
 export function Haushaltsansicht({
-    zugang,
-    nutzer,
-    haushaltId,
-    haushalte,
-    onHaushaltWechsel,
     zeitraum,
-    onZeitraumAenderung,
-    onAbmelden,
+    onZeitraumAenderung
 }) {
+    const { zugang, nutzer, meldeAb } = useSitzung()
+    const { aktiverHaushalt, benenneHaushaltUm, verlasseHaushalt } = useHaushalte()
+    const haushaltId = aktiverHaushalt.id
     const [verlauf, setVerlauf] = useState([{ seite: SEITEN.UEBERSICHT }])
     const daten = useHaushaltsdaten(zugang, haushaltId)
     const ansicht = verlauf.at(-1)
@@ -73,7 +74,7 @@ export function Haushaltsansicht({
                     <Startseite
                         ausgaben={daten.ausgaben}
                         kategorien={daten.kategorien}
-                        mitglieder={daten.mitglieder}
+                        personen={daten.personen}
                         zeitraum={zeitraum}
                         onZeitraumAenderung={onZeitraumAenderung}
                         onAusgabeAuswahl={(ausgabeId) => oeffneSeite(SEITEN.AUSGABEDETAIL, { ausgabeId })}
@@ -84,7 +85,7 @@ export function Haushaltsansicht({
                 return <Ausgabenliste
                     ausgaben={daten.ausgaben}
                     kategorien={daten.kategorien}
-                    mitglieder={daten.mitglieder}
+                    personen={daten.personen}
                     onAusgabeAuswahl={(ausgabeId) => oeffneSeite(SEITEN.AUSGABEDETAIL, { ausgabeId })}
                 />
 
@@ -97,7 +98,7 @@ export function Haushaltsansicht({
                     <Ausgabedetail
                         ausgabe={ausgabe}
                         kategorien={daten.kategorien}
-                        mitglieder={daten.mitglieder}
+                        personen={daten.personen}
                         onZurueck={geheZurueck}
                         onBearbeiten={() => oeffneSeite(SEITEN.AUSGABE_BEARBEITEN, { ausgabeId: ausgabe.id })}
                         onLoeschen={() => loescheAusgabe(ausgabe.id)}
@@ -110,6 +111,7 @@ export function Haushaltsansicht({
                     <Ausgabeformular
                         kategorien={daten.kategorien}
                         mitglieder={daten.mitglieder}
+                        ehemaligeMitglieder={daten.ehemaligeMitglieder}
                         aktuellesMitgliedId={nutzer.id}
                         onSpeichern={legeAusgabeAn}
                         onSchliessen={geheZurueck}
@@ -127,6 +129,7 @@ export function Haushaltsansicht({
                         ausgabe={ausgabe}
                         kategorien={daten.kategorien}
                         mitglieder={daten.mitglieder}
+                        ehemaligeMitglieder={daten.ehemaligeMitglieder}
                         aktuellesMitgliedId={nutzer.id}
                         onSpeichern={(werte) => aktualisiereAusgabe(ausgabe.id, werte)}
                         onSchliessen={geheZurueck}
@@ -143,7 +146,7 @@ export function Haushaltsansicht({
                         kategorie={kategorie}
                         ausgaben={daten.ausgaben}
                         kategorien={daten.kategorien}
-                        mitglieder={daten.mitglieder}
+                        personen={daten.personen}
                         zeitraum={zeitraum}
                         onZurueck={geheZurueck}
                         onAusgabeAuswahl={(ausgabeId) => oeffneSeite(SEITEN.AUSGABEDETAIL, { ausgabeId })}
@@ -156,15 +159,23 @@ export function Haushaltsansicht({
                     <Statistikseite
                         ausgaben={daten.ausgaben}
                         mitglieder={daten.mitglieder}
+                        ehemaligeMitglieder={daten.ehemaligeMitglieder}
                         zeitraum={zeitraum}
                         onZeitraumAenderung={onZeitraumAenderung}
                     />
                 )
 
             case SEITEN.HAUSHALT:
-                return <Platzhalterseite titel="Haushalt" />
-            default:
-                return <Platzhalterseite titel="Seite nicht gefunden" />
+                return (
+                    <Haushaltsseite
+                        haushaltsname={aktiverHaushalt.name}
+                        mitglieder={daten.mitglieder}
+                        ehemaligeMitglieder={daten.ehemaligeMitglieder}
+                        nutzerId={nutzer.id}
+                        onUmbenennen={(name) => benenneHaushaltUm(haushaltId, name)}
+                        onVerlassen={() => verlasseHaushalt(haushaltId)}
+                    />
+                )
         }
     }
 
@@ -180,7 +191,7 @@ export function Haushaltsansicht({
     if (daten.status === LADESTATUS.FEHLER) {
         return (
             <Einzelseite>
-                <Ladefehlerseite onErneutVersuchen={daten.ladeErneut} onAbmelden={onAbmelden} />
+                <Ladefehlerseite onErneutVersuchen={daten.ladeErneut} onAbmelden={meldeAb} />
             </Einzelseite>
         )
     }
@@ -192,16 +203,10 @@ export function Haushaltsansicht({
     return (
         <div className="app">
             <Mainlayout
-                haushalt={daten.haushalt}
                 mitglieder={daten.mitglieder}
-                angemeldeterNutzer={nutzer}
-                haushalte={haushalte}
-                aktiverHaushaltId={haushaltId}
-                onHaushaltWechsel={onHaushaltWechsel}
                 aktiveSeite={ansicht.seite}
                 onNavigation={wechsleHauptseite}
                 onNeueAusgabe={() => oeffneSeite(SEITEN.AUSGABE_NEU)}
-                onAbmelden={onAbmelden}
             >
                 {zeigeSeite()}
             </Mainlayout>

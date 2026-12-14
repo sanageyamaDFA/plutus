@@ -57,11 +57,18 @@ function erstelleHaushaltsApi(zugang, haushaltId) {
         async loescheAusgabe(id) {
             await anfrage(`${basis}/ausgaben/${id}`, { methode: 'DELETE', zugang })
         },
+
+        benenneUm: (name) => anfrage(basis, { methode: 'PATCH', daten: { name }, zugang }),
+
+        async verlasse() {
+            await anfrage(`${basis}/mitgliedschaft`, { methode: 'DELETE', zugang })
+        },
     }
 }
 
 export function erstellePlutusApi(zugang) {
     return {
+        legeHaushaltAn: (name) => anfrage('/haushalte', { methode: 'POST', daten: { name }, zugang }),
         ladeHaushalte: () => anfrage('/haushalte', { zugang }),
         fuerHaushalt: (haushaltId) => erstelleHaushaltsApi(zugang, haushaltId),
     }

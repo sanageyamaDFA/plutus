@@ -1,22 +1,25 @@
 import { useState } from 'react'
 import { Einzelseite } from './components/layout/Einzelseite'
 import { Ladeanzeige } from './components/ui/Ladeanzeige'
+import { HaushalteContext } from './context/HaushalteContext'
+import { useSitzung } from './context/SitzungContext'
 import { Haushaltsansicht } from './Haushaltsansicht'
-import { useHaushalte } from './hooks/useHaushalte'
+import { useHaushaltsverwaltung } from './hooks/useHaushaltsverwaltung'
 import { LADESTATUS } from './hooks/useServerdaten'
 import { KeinHaushaltseite } from './pages/KeinHaushaltseite'
 import { Ladefehlerseite } from './pages/Ladefehlerseite'
 import { heuteAlsIsoDatum } from './utils/datum'
 import { ZEITRAUMARTEN } from './utils/zeitraum'
 
-export function Hauptanwendung({ zugang, nutzer, onAbmelden }) {
-    const haushalte = useHaushalte(zugang, nutzer.id)
+export function Hauptanwendung() {
+    const { zugang, nutzer, meldeAb } = useSitzung()
+    const verwaltung = useHaushaltsverwaltung(zugang, nutzer.id)
     const [zeitraum, setZeitraum] = useState(() => ({
         art: ZEITRAUMARTEN.MONAT,
         bezugsdatum: heuteAlsIsoDatum(),
     }))
 
-    if (haushalte.status === LADESTATUS.LAEDT) {
+    if (verwaltung.status === LADESTATUS.LAEDT) {
         return (
             <Einzelseite>
                 <Ladeanzeige text="Haushalte werden geladen …" />
@@ -24,33 +27,29 @@ export function Hauptanwendung({ zugang, nutzer, onAbmelden }) {
         )
     }
 
-    if (haushalte.status === LADESTATUS.FEHLER) {
+    if (verwaltung.status === LADESTATUS.FEHLER) {
         return (
             <Einzelseite>
-                <Ladefehlerseite onErneutVersuchen={haushalte.ladeErneut} onAbmelden={onAbmelden} />
+                <Ladefehlerseite onErneutVersuchen={verwaltung.ladeErneut} onAbmelden={meldeAb} />
             </Einzelseite>
         )
     }
 
-    if (!haushalte.aktiverHaushalt) {
+    if (!verwaltung.aktiverHaushalt) {
         return (
             <Einzelseite>
-                <KeinHaushaltseite onAbmelden={onAbmelden} />
+                <KeinHaushaltseite onHaushaltAnlegen={verwaltung.legeHaushaltAn} onAbmelden={meldeAb} />
             </Einzelseite>
         )
     }
 
     return (
-        <Haushaltsansicht
-            key={haushalte.aktiverHaushalt.id}
-            zugang={zugang}
-            nutzer={nutzer}
-            haushaltId={haushalte.aktiverHaushalt.id}
-            haushalte={haushalte.haushalte}
-            onHaushaltWechsel={haushalte.waehleHaushalt}
-            zeitraum={zeitraum}
-            onZeitraumAenderung={setZeitraum}
-            onAbmelden={onAbmelden}
-        />
+        <HaushalteContext value={verwaltung}>
+            <Haushaltsansicht
+                key={verwaltung.aktiverHaushalt.id}
+                zeitraum={zeitraum}
+                onZeitraumAenderung={setZeitraum}
+            />
+        </HaushalteContext>
     )
 }

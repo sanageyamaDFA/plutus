@@ -12,6 +12,7 @@
 @leandro = Basic bGVhbmRyb0BiZWlzcGllbC5kZTpwbHV0dXM=
 # max@beispiel.de:plutus
 @max = Basic bWF4QGJlaXNwaWVsLmRlOnBsdXR1cw==
+
 # leandro@beispiel.de:falsch
 @falschesPasswort = Basic bGVhbmRyb0BiZWlzcGllbC5kZTpmYWxzY2g=
 
@@ -19,6 +20,11 @@
 @privat = {{haushalte.response.body.$[0].id}}
 @gemeinsam = {{haushalte.response.body.$[1].id}}
 @haus = {{basis}}/haushalte/{{gemeinsam}}
+
+@maxId = {{anmeldungMax.response.body.$.id}}
+@testhaushalt = {{neuerHaushalt.response.body.$.id}}
+@testkategorie = {{testkategorien.response.body.$[0].id}}
+@maxAusgabe = {{vonMax.response.body.$.id}}
 
 # IDs aus früheren Antworten
 @ersteAusgabe = {{alle.response.body.$[0].id}}
@@ -41,6 +47,7 @@ POST {{basis}}/login
 Authorization: {{leandro}}
 
 ### Anmelden als Max (erwartet 200)
+# @name anmeldungMax
 POST {{basis}}/login
 Authorization: {{max}}
 
@@ -337,6 +344,160 @@ Authorization: {{leandro}}
 ### Aufräumen: Versuchsausgabe löschen (erwartet 204)
 DELETE {{haus}}/ausgaben/{{versuchsAusgabe}}
 Authorization: {{leandro}}
+
+
+########## Haushalte verwalten ##########
+# Arbeitet mit einem eigenen Testhaushalt und löscht ihn am Ende wieder
+
+### Haushalt anlegen (erwartet 201 mit id und dem bereinigten Namen „Testhaushalt“)
+# @name neuerHaushalt
+POST {{basis}}/haushalte
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "name": "  Testhaushalt  ",
+  "mitgliedIds": ["{{maxId}}"]
+}
+
+### Er steht in Leandros Liste, alphabetisch einsortiert (erwartet 200 mit drei Haushalten)
+GET {{basis}}/haushalte
+Authorization: {{leandro}}
+
+### Nur Leandro ist Mitglied, Max wurde trotz mitgliedIds nicht übernommen (erwartet 200)
+GET {{basis}}/haushalte/{{testhaushalt}}
+Authorization: {{leandro}}
+
+### Er startet mit den sechs Standardkategorien (erwartet 200)
+# @name testkategorien
+GET {{basis}}/haushalte/{{testhaushalt}}/kategorien
+Authorization: {{leandro}}
+
+### Eine Ausgabe, damit das Löschen am Ende auch Ausgaben betrifft (erwartet 201)
+POST {{basis}}/haushalte/{{testhaushalt}}/ausgaben
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "betragInCent": 4200,
+  "beschreibung": "Testausgabe",
+  "kategorieId": "{{testkategorie}}",
+  "datum": "2026-12-09",
+  "bezahltVon": "{{erstesMitglied}}"
+}
+
+### Umbenennen (erwartet 200 mit „Urlaubskasse“)
+PATCH {{basis}}/haushalte/{{testhaushalt}}
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "name": "Urlaubskasse"
+}
+
+### Leerer Name (erwartet 400 mit Meldung bei name)
+PATCH {{basis}}/haushalte/{{testhaushalt}}
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "name": "   "
+}
+
+### Zu langer Name (erwartet 400 mit Meldung bei name)
+POST {{basis}}/haushalte
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "name": "Ein Haushaltsname, der eindeutig länger als vierzig Zeichen ist"
+}
+
+### Kein Objekt (erwartet 400 mit Meldung bei allgemein)
+POST {{basis}}/haushalte
+Authorization: {{leandro}}
+Content-Type: application/json
+
+["Testhaushalt"]
+
+### Max kann den Haushalt nicht umbenennen (erwartet 404)
+PATCH {{basis}}/haushalte/{{testhaushalt}}
+Authorization: {{max}}
+Content-Type: application/json
+
+{
+  "name": "Übernommen"
+}
+
+### Max kann ihn nicht verlassen, weil er kein Mitglied ist (erwartet 404)
+DELETE {{basis}}/haushalte/{{testhaushalt}}/mitgliedschaft
+Authorization: {{max}}
+
+### Aufräumen: Leandro verlässt ihn als letztes Mitglied, der Haushalt wird gelöscht (erwartet 204)
+DELETE {{basis}}/haushalte/{{testhaushalt}}/mitgliedschaft
+Authorization: {{leandro}}
+
+### Der Haushalt ist weg (erwartet 404)
+GET {{basis}}/haushalte/{{testhaushalt}}
+Authorization: {{leandro}}
+
+
+########## Ehemalige Mitglieder ##########
+# Achtung: Max verlässt hier den gemeinsamen Haushalt. Zurück kommt er erst mit
+# dem Einladungscode aus Teil 4. Danach also „npm run seed“ ausführen.
+
+### Max legt eine Ausgabe an, die er selbst bezahlt hat (erwartet 201)
+# @name vonMax
+POST {{haus}}/ausgaben
+Authorization: {{max}}
+Content-Type: application/json
+
+{
+  "betragInCent": 2400,
+  "beschreibung": "Kino",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-09",
+  "bezahltVon": "{{maxId}}"
+}
+
+### Max verlässt den gemeinsamen Haushalt (erwartet 204)
+DELETE {{haus}}/mitgliedschaft
+Authorization: {{max}}
+
+### Max steht jetzt unter „ehemaligeMitglieder“ (erwartet 200)
+GET {{haus}}
+Authorization: {{leandro}}
+
+### Max sieht den Haushalt nicht mehr (erwartet 404)
+GET {{haus}}
+Authorization: {{max}}
+
+### Seine Ausgabe lässt sich bearbeiten, wenn er Zahler bleibt (erwartet 200)
+PUT {{haus}}/ausgaben/{{maxAusgabe}}
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "betragInCent": 2600,
+  "beschreibung": "Kino mit Popcorn",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-09",
+  "bezahltVon": "{{maxId}}"
+}
+
+### Neue Ausgaben kann Max nicht mehr bezahlt haben (erwartet 400 mit Meldung bei bezahltVon)
+POST {{haus}}/ausgaben
+Authorization: {{leandro}}
+Content-Type: application/json
+
+{
+  "betragInCent": 1000,
+  "beschreibung": "Sollte nicht gespeichert werden",
+  "kategorieId": "{{ersteKategorie}}",
+  "datum": "2026-12-09",
+  "bezahltVon": "{{maxId}}"
+}
+
 
 
 ########## Sonstiges ##########

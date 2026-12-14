@@ -21,12 +21,12 @@ function Detailzeile({ bezeichnung, children }) {
     )
 }
 
-export function Ausgabedetail({ ausgabe, kategorien, mitglieder, onZurueck, onBearbeiten, onLoeschen }) {
+export function Ausgabedetail({ ausgabe, kategorien, personen, onZurueck, onBearbeiten, onLoeschen }) {
     const [istLoeschdialogOffen, setIstLoeschdialogOffen] = useState(false)
     const [istLoeschend, setIstLoeschend] = useState(false)
     const [loeschfehler, setLoeschfehler] = useState(null)
     const kategorie = findeNachId(kategorien, ausgabe.kategorieId)
-    const person = findeNachId(mitglieder, ausgabe.bezahltVon)
+    const person = findeNachId(personen, ausgabe.bezahltVon)
 
     async function bestaetigeLoeschen() {
         setIstLoeschend(true)

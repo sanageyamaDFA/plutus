@@ -1,39 +1,41 @@
-import { useState } from "react";
-import { Kopfzeile } from "./Kopfzeile";
-import { Seitenmenue } from "./Seitenmenue";
-import { Navigationsleiste } from "./Navigationsleiste";
-import { Haushaltswahl } from "./Haushaltswahl";
+import { useState } from 'react'
+import { useHaushalte } from '../../context/HaushalteContext'
+import { useSitzung } from '../../context/SitzungContext'
+import { Haushaltsformular } from '../haushalte/Haushaltsformular'
+import { Haushaltswahl } from './Haushaltswahl'
+import { Kopfzeile } from './Kopfzeile'
+import { Navigationsleiste } from './Navigationsleiste'
+import { Seitenmenue } from './Seitenmenue'
 import './Mainlayout.css'
 
-export function Mainlayout({
-    haushalt,
-    mitglieder,
-    angemeldeterNutzer,
-    haushalte,
-    aktiverHaushaltId,
-    onHaushaltWechsel,
-    aktiveSeite,
-    onNavigation,
-    onNeueAusgabe,
-    onAbmelden,
-    children
-}) {
-    const [istMenueOffen, setIstMenueOffen] = useState(false)
-    const [istHaushaltswahlOffen, setIstHaushaltswahlOffen] = useState(false)
+const DIALOGE = Object.freeze({
+    MENUE: 'menue',
+    HAUSHALTSWAHL: 'haushaltswahl',
+    NEUER_HAUSHALT: 'neuer-haushalt',
+})
+
+export function Mainlayout({ mitglieder, aktiveSeite, onNavigation, onNeueAusgabe, children }) {
+    const { nutzer, meldeAb } = useSitzung()
+    const { haushalte, aktiverHaushalt, waehleHaushalt, legeHaushaltAn } = useHaushalte()
+    const [offenerDialog, setOffenerDialog] = useState(null)
+
+    function schliesse(dialog) {
+        setOffenerDialog((aktuell) => (aktuell === dialog ? null : aktuell))
+    }
 
     function wechsleHaushalt(haushaltId) {
-        setIstHaushaltswahlOffen(false)
-        onHaushaltWechsel(haushaltId)
+        setOffenerDialog(null)
+        waehleHaushalt(haushaltId)
     }
 
     return (
         <div className="mainlayout">
             <div className="mainlayout__kopf">
                 <Kopfzeile
-                    haushaltsName={haushalt.name}
+                    haushaltsName={aktiverHaushalt.name}
                     mitglieder={mitglieder}
-                    onMenueOeffnen={() => setIstMenueOffen(true)}
-                    onHaushaltswahlOeffnen={() => setIstHaushaltswahlOffen(true)}
+                    onMenueOeffnen={() => setOffenerDialog(DIALOGE.MENUE)}
+                    onHaushaltswahlOeffnen={() => setOffenerDialog(DIALOGE.HAUSHALTSWAHL)}
                 />
             </div>
             <main className="mainlayout__inhalt">{children}</main>
@@ -44,20 +46,30 @@ export function Mainlayout({
                     onNeueAusgabe={onNeueAusgabe}
                 />
             </div>
-            <Seitenmenue
-                offen={istMenueOffen}
-                nutzer={angemeldeterNutzer}
-                onAbmelden={onAbmelden}
-                onSchliessen={() => setIstMenueOffen(false)}
-            />
 
-            <Haushaltswahl
-                offen={istHaushaltswahlOffen}
-                haushalte={haushalte}
-                aktiveId={aktiverHaushaltId}
-                onAuswahl={wechsleHaushalt}
-                onSchliessen={() => setIstHaushaltswahlOffen(false)}
+            <Seitenmenue
+                offen={offenerDialog === DIALOGE.MENUE}
+                nutzer={nutzer}
+                onAbmelden={meldeAb}
+                onSchliessen={() => schliesse(DIALOGE.MENUE)}
             />
+            <Haushaltswahl
+                offen={offenerDialog === DIALOGE.HAUSHALTSWAHL}
+                haushalte={haushalte}
+                aktiveId={aktiverHaushalt.id}
+                onAuswahl={wechsleHaushalt}
+                onNeuerHaushalt={() => setOffenerDialog(DIALOGE.NEUER_HAUSHALT)}
+                onSchliessen={() => schliesse(DIALOGE.HAUSHALTSWAHL)}
+            />
+            {offenerDialog === DIALOGE.NEUER_HAUSHALT && (
+                // Nach dem Anlegen wechselt die App in den neuen Haushalt und baut die Ansicht neu auf
+                <Haushaltsformular
+                    titel="Neuer Haushalt"
+                    bestaetigung="Anlegen"
+                    onSpeichern={legeHaushaltAn}
+                    onSchliessen={() => schliesse(DIALOGE.NEUER_HAUSHALT)}
+                />
+            )}
         </div>
     )
 }

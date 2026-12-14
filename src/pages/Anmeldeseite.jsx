@@ -10,7 +10,6 @@ import './Anmeldeseite.css'
 export function Anmeldeseite({ onAnmelden }) {
     const [eingaben, setEingaben] = useState({ email: '', passwort: '' })
     const [fehler, setFehler] = useState({})
-    const [istFehlgeschlagen, setIstFehlgeschlagen] = useState(false)
 
     const [istAnmeldend, setIstAnmeldend] = useState(false)
     const [anmeldefehler, setAnmeldefehler] = useState(null)

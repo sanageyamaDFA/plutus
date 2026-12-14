@@ -20,4 +20,20 @@ export const kategorienRepository = {
             .toArray()
         return dokumente.map(alsKategorie)
     },
+
+    async legeMehrereAn(haushaltId, vorlagen) {
+        // Neue Objekte, weil insertMany jedem übergebenen Objekt eine _id hinzufügt
+        const dokumente = vorlagen.map(({ name, symbol, farbe }) => ({
+            haushaltId: alsObjectId(haushaltId),
+            name,
+            symbol,
+            farbe,
+        }))
+        await kategorien.insertMany(dokumente)
+    },
+
+    async loescheAlle(haushaltId) {
+        await kategorien.deleteMany({ haushaltId: alsObjectId(haushaltId) })
+    },
 }
+

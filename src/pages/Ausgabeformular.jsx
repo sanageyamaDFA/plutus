@@ -9,6 +9,7 @@ import { Segmentwahl } from '../components/auswertung/Segmentwahl'
 import { formuliereFehlermeldung } from '../api/client'
 import { pruefeEingaben } from '../utils/ausgaben'
 import { betragAlsEingabe, leseBetrag } from '../utils/format'
+import { findeNachId } from '../utils/listen'
 import { heuteAlsIsoDatum } from '../utils/datum'
 import './Ausgabeformular.css'
 
@@ -33,10 +34,20 @@ function erstelleAnfangswerte(ausgabe, kategorien, aktuellesMitgliedId) {
     }
 }
 
+function erstelleZahleroptionen(mitglieder, ehemaligeMitglieder, bisherigerZahlerId) {
+    const optionen = mitglieder.map((mitglied) => ({ wert: mitglied.id, label: mitglied.name }))
+    const ehemalig = findeNachId(ehemaligeMitglieder, bisherigerZahlerId)
+    if (ehemalig) {
+        optionen.push({ wert: ehemalig.id, label: `${ehemalig.name} (ehem.)` })
+    }
+    return optionen
+}
+
 export function Ausgabeformular({
     ausgabe,
     kategorien,
     mitglieder,
+    ehemaligeMitglieder = [],
     aktuellesMitgliedId,
     onSpeichern,
     onSchliessen,
@@ -82,10 +93,7 @@ export function Ausgabeformular({
         }
     }
 
-    const personenOptionen = mitglieder.map((mitglied) => ({
-        wert: mitglied.id,
-        label: mitglied.name,
-    }))
+    const zahleroptionen = erstelleZahleroptionen(mitglieder, ehemaligeMitglieder, ausgabe?.bezahltVon)
 
     return (
         <form className="ausgabeformular" onSubmit={speichere} noValidate>
@@ -153,7 +161,7 @@ export function Ausgabeformular({
             {mitglieder.length > 1 && (
                 <Segmentwahl
                     legende="Bezahlt von"
-                    optionen={personenOptionen}
+                    optionen={zahleroptionen}
                     gewaehlterWert={eingaben.bezahltVon}
                     onAuswahl={(mitgliedId) => aendere('bezahltVon', mitgliedId)}
                 />

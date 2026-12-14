@@ -7,7 +7,7 @@ import './Ausgabenliste.css'
 
 const ALLE = 'alle'
 
-export function Ausgabenliste({ ausgaben, kategorien, mitglieder, onAusgabeAuswahl }) {
+export function Ausgabenliste({ ausgaben, kategorien, personen, onAusgabeAuswahl }) {
     const [kategorieFilter, setKategorieFilter] = useState(ALLE)
 
     const gefilterteAusgaben =
@@ -44,7 +44,7 @@ export function Ausgabenliste({ ausgaben, kategorien, mitglieder, onAusgabeAuswa
                     <AusgabenKarte
                         ausgaben={tag.ausgaben}
                         kategorien={kategorien}
-                        mitglieder={mitglieder}
+                        personen={personen}
                         onAuswahl={onAusgabeAuswahl}
                     />
                 </section>

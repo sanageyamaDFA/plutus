@@ -14,7 +14,7 @@ import './Startseite.css'
 
 const ANZAHL_LETZTE_AUSGABEN = 5
 
-export function Startseite({ ausgaben, kategorien, mitglieder, zeitraum, onZeitraumAenderung, onAusgabeAuswahl, onKategorieAuswahl }) {
+export function Startseite({ ausgaben, kategorien, personen, zeitraum, onZeitraumAenderung, onAusgabeAuswahl, onKategorieAuswahl }) {
 
     const ausgabenImZeitraum = filtereNachZeitraum(ausgaben, zeitraum)
     const kategorieSummen = berechneKategorieSummen(ausgabenImZeitraum, kategorien)
@@ -59,7 +59,7 @@ export function Startseite({ ausgaben, kategorien, mitglieder, zeitraum, onZeitr
                     <AusgabenKarte
                         ausgaben={letzteAusgaben}
                         kategorien={kategorien}
-                        mitglieder={mitglieder}
+                        personen={personen}
                         onAuswahl={onAusgabeAuswahl}
                     />
                 </section>
