@@ -1,8 +1,8 @@
 import { Router } from 'express'
-import { ausgabenRepository } from '../repositories/ausgaben.js'
-import { bereinigeAusgabe, pruefeAusgabe } from '../validation/ausgaben.js'
-import { kategorienRepository } from '../repositories/kategorien.js'
-import { hatFehler } from '../validation/allgemein.js'
+import { ausgabenRepository } from './ausgaben.repository.js'
+import { bereinigeAusgabe, pruefeAusgabe } from './ausgaben.validation.js'
+import { kategorienRepository } from '../kategorien/kategorien.repository.js'
+import { hatFehler } from '../shared/validation.js'
 
 export const ausgabenRouter = Router()
 

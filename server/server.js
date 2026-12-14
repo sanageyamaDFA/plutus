@@ -1,10 +1,10 @@
 import express from 'express'
 import cors from 'cors'
-import { pruefeAnmeldung } from './middleware/anmeldung.js'
-import { haushalteRouter } from './routes/haushalte.js'
-import { verbindeDatenbank } from './datenbank.js'
-import { konfiguration } from './konfiguration.js'
-import { protokolliereAnfragen } from './middleware/protokoll.js'
+import { pruefeAnmeldung } from './nutzer/anmeldung.middleware.js'
+import { haushalteRouter } from './haushalte/haushalte.routes.js'
+import { verbindeDatenbank } from './shared/datenbank.js'
+import { konfiguration } from './shared/konfiguration.js'
+import { protokolliereAnfragen } from './shared/protokoll.middleware.js'
 
 const app = express()
 

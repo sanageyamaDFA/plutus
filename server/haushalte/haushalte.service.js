@@ -1,16 +1,16 @@
-import { STANDARDKATEGORIEN } from '../data/standardkategorien.js'
-import { ausgabenRepository } from '../repositories/ausgaben.js'
-import { haushaltRepository } from '../repositories/haushalte.js'
-import { kategorienRepository } from '../repositories/kategorien.js'
-import { nutzerRepository } from '../repositories/nutzer.js'
+import { STANDARDKATEGORIEN } from '../kategorien/standardkategorien.js'
+import { ausgabenRepository } from '../ausgaben/ausgaben.repository.js'
+import { haushalteRepository } from './haushalte.repository.js'
+import { kategorienRepository } from '../kategorien/kategorien.repository.js'
+import { nutzerRepository } from '../nutzer/nutzer.repository.js'
 
 // Ohne Transaktionen ist die Reihenfolge der Schritte so gewählt, dass ein Abbruch
 // mittendrin nur Daten hinterlässt, die zu keinem sichtbaren Haushalt gehören.
 
 export async function legeHaushaltAn(name, nutzerId) {
-    const haushaltId = haushaltRepository.erzeugeId()
+    const haushaltId = haushalteRepository.erzeugeId()
     await kategorienRepository.legeMehrereAn(haushaltId, STANDARDKATEGORIEN)
-    return haushaltRepository.legeAn({ id: haushaltId, name, mitgliedIds: [nutzerId] })
+    return haushalteRepository.legeAn({ id: haushaltId, name, mitgliedIds: [nutzerId] })
 }
 
 export async function ladeHaushaltsdetails(haushalt) {
@@ -25,14 +25,14 @@ export async function ladeHaushaltsdetails(haushalt) {
 }
 
 export async function verlasseHaushalt(haushaltId, nutzerId) {
-    const haushalt = await haushaltRepository.entferneMitglied(haushaltId, nutzerId)
+    const haushalt = await haushalteRepository.entferneMitglied(haushaltId, nutzerId)
     if (haushalt?.mitgliedIds.length === 0) {
         await loescheVerlassenenHaushalt(haushaltId)
     }
 }
 
 async function loescheVerlassenenHaushalt(haushaltId) {
-    const wurdeGeloescht = await haushaltRepository.loescheWennLeer(haushaltId)
+    const wurdeGeloescht = await haushalteRepository.loescheWennLeer(haushaltId)
     if (!wurdeGeloescht) return
 
     await Promise.all([

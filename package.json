@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "node --watch server/server.js",
-    "seed": "node server/scripts/befuelleDatenbank.js"
+    "seed": "node server/seed/befuelleDatenbank.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

@@ -1,7 +1,7 @@
 import { ObjectId } from 'mongodb'
-import { hashePasswort } from '../auth/passwoerter.js'
-import { ausgaben, haushalte, kategorien, nutzer } from '../data/beispieldaten.js'
-import { datenbank, trenneDatenbank, verbindeDatenbank } from '../datenbank.js'
+import { hashePasswort } from '../nutzer/passwoerter.js'
+import { ausgaben, haushalte, kategorien, nutzer } from './beispieldaten.js'
+import { datenbank, trenneDatenbank, verbindeDatenbank } from '../shared/datenbank.js'
 
 const TESTPASSWORT = 'plutus'
 

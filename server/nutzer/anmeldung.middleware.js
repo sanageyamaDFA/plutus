@@ -1,5 +1,5 @@
-import { pruefePasswort } from '../auth/passwoerter.js'
-import { nutzerRepository } from '../repositories/nutzer.js'
+import { pruefePasswort } from './passwoerter.js'
+import { nutzerRepository } from './nutzer.repository.js'
 
 const PRAEFIX = 'Basic '
 

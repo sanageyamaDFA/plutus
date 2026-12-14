@@ -1,5 +1,5 @@
-import { datenbank } from '../datenbank.js'
-import { alsObjectId, alsText } from './objectIds.js'
+import { datenbank } from '../shared/datenbank.js'
+import { alsObjectId, alsText } from '../shared/objectIds.js'
 
 const kategorien = datenbank.collection('kategorien')
 

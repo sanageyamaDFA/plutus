@@ -1,4 +1,4 @@
-import { istObjekt } from './allgemein.js'
+import { istObjekt } from '../shared/validation.js'
 
 const ISO_DATUM = /^\d{4}-\d{2}-\d{2}$/
 const MAX_LAENGE_BESCHREIBUNG = 100

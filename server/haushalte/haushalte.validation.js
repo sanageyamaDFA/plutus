@@ -1,4 +1,4 @@
-import { istObjekt } from './allgemein.js'
+import { istObjekt } from '../shared/validation.js'
 
 const MAX_LAENGE_NAME = 40
 

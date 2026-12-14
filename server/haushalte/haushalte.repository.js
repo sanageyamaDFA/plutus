@@ -1,5 +1,5 @@
-import { datenbank } from '../datenbank.js'
-import { alsObjectId, alsText, erzeugeId } from './objectIds.js'
+import { datenbank } from '../shared/datenbank.js'
+import { alsObjectId, alsText, erzeugeId } from '../shared/objectIds.js'
 
 const haushalte = datenbank.collection('haushalte')
 
@@ -22,7 +22,7 @@ async function aendere(haushaltId, aenderung) {
     return dokument ? alsHaushalt(dokument) : null
 }
 
-export const haushaltRepository = {
+export const haushalteRepository = {
     erzeugeId,
 
     async findeAlleFuerNutzer(nutzerId) {

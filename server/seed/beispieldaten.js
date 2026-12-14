@@ -1,4 +1,4 @@
-import { STANDARDKATEGORIEN } from './standardkategorien.js'
+import { STANDARDKATEGORIEN } from '../kategorien/standardkategorien.js'
 
 export const nutzer = [
     { id: 'm1', name: 'Leandro', initial: 'L', farbe: 'salbei', email: 'leandro@beispiel.de' },

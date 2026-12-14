@@ -1,11 +1,11 @@
 import { Router } from 'express'
-import { pruefeMitgliedschaft } from '../middleware/mitgliedschaft.js'
-import { haushaltRepository } from '../repositories/haushalte.js'
-import { kategorienRepository } from '../repositories/kategorien.js'
-import { ladeHaushaltsdetails, legeHaushaltAn, verlasseHaushalt } from '../services/haushalte.js'
-import { hatFehler } from '../validation/allgemein.js'
-import { bereinigeHaushalt, pruefeHaushalt } from '../validation/haushalte.js'
-import { ausgabenRouter } from './ausgaben.js'
+import { pruefeMitgliedschaft } from './mitgliedschaft.middleware.js'
+import { haushalteRepository } from './haushalte.repository.js'
+import { kategorienRepository } from '../kategorien/kategorien.repository.js'
+import { ladeHaushaltsdetails, legeHaushaltAn, verlasseHaushalt } from './haushalte.service.js'
+import { hatFehler } from '../shared/validation.js'
+import { bereinigeHaushalt, pruefeHaushalt } from './haushalte.validation.js'
+import { ausgabenRouter } from '../ausgaben/ausgaben.routes.js'
 
 export const haushalteRouter = Router()
 
@@ -14,7 +14,7 @@ function alsListeneintrag({ id, name }) {
 }
 
 haushalteRouter.get('/', async (req, res) => {
-    const haushalte = await haushaltRepository.findeAlleFuerNutzer(req.nutzer.id)
+    const haushalte = await haushalteRepository.findeAlleFuerNutzer(req.nutzer.id)
     res.json(haushalte.map(alsListeneintrag))
 })
 
@@ -41,7 +41,7 @@ haushalteRouter.patch('/:haushaltId', async (req, res) => {
         return res.status(400).json({ fehler: 'Ungültige Eingaben.', felder: fehler })
     }
     const { name } = bereinigeHaushalt(req.body)
-    const haushalt = await haushaltRepository.benenneUm(req.haushaltId, name)
+    const haushalt = await haushalteRepository.benenneUm(req.haushaltId, name)
     res.json(alsListeneintrag(haushalt))
 })
 
