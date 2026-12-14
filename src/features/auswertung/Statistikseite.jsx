@@ -2,10 +2,9 @@ import { Balkendiagramm } from './Balkendiagramm'
 import { Personenanteile } from './Personenanteile'
 import { Zeitraumsteuerung } from './Zeitraumsteuerung'
 import { Karte } from '../../shared/ui/Karte'
-import { filtereNachZeitraum } from '../ausgaben/ausgabenAbfragen'
 import { berechneGesamtbetrag, berechnePersonenSummen, berechneVeraenderung } from './berechnungen'
 import { formatiereEuro, formatiereVeraenderung } from '../../shared/lib/zahlenformat'
-import { beschreibeZeitraum, ermittleVerlauf, verschiebeZeitraum } from './zeitraum'
+import { beschreibeZeitraum, ermittleVerlauf, filtereNachZeitraum, verschiebeZeitraum } from './zeitraum'
 import './Statistikseite.css'
 
 function summiereZeitraum(ausgaben, zeitraum) {

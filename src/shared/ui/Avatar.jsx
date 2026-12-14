@@ -1,5 +1,5 @@
 import './Avatar.css'
-import { alsCSSFarbe } from '../../features/kategorien/kategorieSymbole'
+import { alsCSSFarbe } from '../lib/farben'
 
 export function Avatar({ initial, name, farbe }) {
     return (

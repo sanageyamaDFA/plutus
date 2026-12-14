@@ -7,7 +7,7 @@ import { Fehlermeldung } from '../../shared/ui/Fehlermeldung'
 import { Kategorieauswahl } from '../kategorien/Kategorieauswahl'
 import { Segmentauswahl } from '../../shared/ui/Segmentauswahl'
 import { formuliereFehlermeldung } from '../../shared/api/apiClient'
-import { pruefeEingaben } from './ausgabenAbfragen'
+import { pruefeAusgabeEingaben } from './ausgabeformular.validation'
 import { betragAlsEingabe, leseBetrag } from '../../shared/lib/zahlenformat'
 import { findeNachId } from '../../shared/lib/listen'
 import { heuteAlsIsoDatum } from '../../shared/lib/datum'
@@ -70,7 +70,7 @@ export function Ausgabeformularseite({
     async function speichere(ereignis) {
         ereignis.preventDefault()
 
-        const gefundeneFehler = pruefeEingaben(eingaben)
+        const gefundeneFehler = pruefeAusgabeEingaben(eingaben)
         if (Object.keys(gefundeneFehler).length > 0) {
             setFehler(gefundeneFehler)
             return

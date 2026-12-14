@@ -1,9 +1,9 @@
 import { Ringdiagramm } from './Ringdiagramm'
 import { KategorieEintrag } from '../kategorien/KategorieEintrag'
 import { Ausgabenliste } from '../ausgaben/Ausgabenliste'
-import { ermittleNeuesteAusgaben, filtereNachZeitraum } from '../ausgaben/ausgabenAbfragen'
+import { ermittleNeuesteAusgaben } from '../ausgaben/ausgabenAbfragen'
 import { Zeitraumsteuerung } from './Zeitraumsteuerung'
-import { beschreibeZeitraum } from './zeitraum'
+import { beschreibeZeitraum, filtereNachZeitraum } from './zeitraum'
 import {
     berechneAnteil,
     berechneGesamtbetrag,

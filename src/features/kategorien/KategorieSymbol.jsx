@@ -1,4 +1,5 @@
-import { alsCSSFarbe, findeSymbol } from "./kategorieSymbole";
+import { alsCSSFarbe } from '../../shared/lib/farben'
+import { findeSymbol } from './kategorieSymbole'
 import './KategorieSymbol.css'
 
 export function KategorieSymbol({ symbol, farbe, groesse = 'normal' }) {

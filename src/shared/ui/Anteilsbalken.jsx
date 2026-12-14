@@ -1,4 +1,4 @@
-import { alsCSSFarbe } from '../../features/kategorien/kategorieSymbole'
+import { alsCSSFarbe } from '../lib/farben'
 import './Anteilsbalken.css'
 
 export function Anteilsbalken({ anteil, farbe }) {

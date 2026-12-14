@@ -124,3 +124,8 @@ export function ermittleVerlauf(zeitraum) {
         istHervorgehoben: verlaufsart.letzterHervorgehoben && index === abschnitte.length - 1,
     }))
 }
+
+export function filtereNachZeitraum(ausgaben, zeitraum) {
+    const { start, ende } = berechneGrenzen(zeitraum)
+    return ausgaben.filter((ausgabe) => ausgabe.datum >= start && ausgabe.datum < ende)
+}

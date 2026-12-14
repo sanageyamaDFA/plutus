@@ -105,10 +105,6 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.platzhalterseite__hinweis {
-  color: var(--farbe-text-sekundaer);
-}
-
 .kartenliste {
   overflow: hidden;
   border-radius: var(--radius-gross);

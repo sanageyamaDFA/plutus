@@ -1,3 +1,5 @@
+import './Platzhalterseite.css'
+
 export function Platzhalterseite({ titel }) {
     return (
         <>

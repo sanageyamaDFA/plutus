@@ -1,7 +1,7 @@
 import './Ringdiagramm.css'
 import { formatiereEuro } from '../../shared/lib/zahlenformat'
 import { berechneAnteil, berechneGesamtbetrag } from './berechnungen'
-import { alsCSSFarbe } from '../kategorien/kategorieSymbole'
+import { alsCSSFarbe } from '../../shared/lib/farben'
 
 const MITTE = 100
 const RADIUS = 88

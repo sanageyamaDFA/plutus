@@ -1,10 +1,10 @@
 import { Ausgabenliste } from '../ausgaben/Ausgabenliste'
 import { KategorieSymbol } from '../kategorien/KategorieSymbol'
 import { ZurueckButton } from '../../shared/ui/ZurueckButton'
-import { filtereNachZeitraum, sortiereNeuesteZuerst } from '../ausgaben/ausgabenAbfragen'
+import { sortiereNeuesteZuerst } from '../ausgaben/ausgabenAbfragen'
 import { berechneAnteil, berechneGesamtbetrag } from './berechnungen'
 import { formatiereEuro } from '../../shared/lib/zahlenformat'
-import { beschreibeZeitraum } from './zeitraum'
+import { beschreibeZeitraum, filtereNachZeitraum } from './zeitraum'
 import './Kategoriedetailseite.css'
 
 export function Kategoriedetailseite({
