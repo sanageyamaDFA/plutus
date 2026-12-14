@@ -158,7 +158,7 @@ export function Ausgabeformularseite({
                 onChange={(ereignis) => aendere('datum', ereignis.target.value)}
             />
 
-            {mitglieder.length > 1 && (
+            {zahleroptionen.length > 1 && (
                 <Segmentauswahl
                     legende="Bezahlt von"
                     optionen={zahleroptionen}
